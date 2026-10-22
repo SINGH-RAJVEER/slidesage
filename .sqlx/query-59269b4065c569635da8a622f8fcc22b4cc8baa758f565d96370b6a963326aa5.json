@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO presentations(id,user_id,title,prompt,slides_data) VALUES($1,$2,$3,'',$4::text::jsonb) ON CONFLICT(id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Varchar",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "59269b4065c569635da8a622f8fcc22b4cc8baa758f565d96370b6a963326aa5"
+}

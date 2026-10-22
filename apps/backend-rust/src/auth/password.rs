@@ -4,6 +4,23 @@ use rand::RngCore;
 use scrypt::{Params, scrypt};
 use subtle::ConstantTimeEq;
 use unicode_normalization::UnicodeNormalization;
+use std::sync::{Arc, OnceLock};
+use tokio::sync::Semaphore;
+
+async fn blocking<T: Send + 'static>(operation: impl FnOnce() -> T + Send + 'static) -> Result<T, tokio::task::JoinError> {
+	static WORKERS: OnceLock<Arc<Semaphore>> = OnceLock::new();
+	let permit = WORKERS.get_or_init(|| Arc::new(Semaphore::new(2))).clone()
+		.acquire_owned().await.expect("password semaphore stays open");
+	tokio::task::spawn_blocking(move || { let _permit = permit; operation() }).await
+}
+
+pub async fn hash(password: String) -> Result<String, tokio::task::JoinError> {
+	blocking(move || hash_password(&password)).await
+}
+
+pub async fn verify(hash: String, password: String) -> bool {
+	blocking(move || verify_password(&hash, &password)).await.unwrap_or(false)
+}
 
 /// This shape check intentionally matches Go, which does not validate the salt's hex.
 pub fn is_password_hash(hash: &str) -> bool {

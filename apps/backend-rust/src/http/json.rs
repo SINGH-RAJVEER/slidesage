@@ -42,7 +42,7 @@ pub(crate) async fn decode<T: DeserializeOwned>(
 	Ok(input)
 }
 
-fn go_utf8(mut input: &[u8]) -> std::borrow::Cow<'_, str> {
+pub(crate) fn go_utf8(mut input: &[u8]) -> std::borrow::Cow<'_, str> {
 	if let Ok(text) = std::str::from_utf8(input) {
 		return text.into();
 	}

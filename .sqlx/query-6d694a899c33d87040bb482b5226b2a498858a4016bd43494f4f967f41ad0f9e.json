@@ -1,0 +1,110 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT revision, sha256::text AS \"sha256!\", byte_size, card_count, schema_version, operation_kind::text AS \"operation_kind!\", base_revision, created_at, document::text AS \"document!\" FROM card_revisions WHERE presentation_id=$1 AND operation_id=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "revision",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "card_revisions",
+            "name": "revision"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "sha256!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "byte_size",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "card_revisions",
+            "name": "byte_size"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "card_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "card_revisions",
+            "name": "card_count"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "schema_version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "card_revisions",
+            "name": "schema_version"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "operation_kind!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "base_revision",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "card_revisions",
+            "name": "base_revision"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "card_revisions",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "document!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      false,
+      false,
+      null,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "6d694a899c33d87040bb482b5226b2a498858a4016bd43494f4f967f41ad0f9e"
+}

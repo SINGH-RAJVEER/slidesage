@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO card_revisions (presentation_id,revision,sha256,byte_size,card_count,schema_version,author_id,operation_kind,operation_id,base_revision,provenance,document) VALUES($1,$2,$3,$4,$5,3,$6,$7,$8,$9,$10::text::jsonb,$11::text::jsonb) RETURNING created_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "card_revisions",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Bpchar",
+        "Int8",
+        "Int4",
+        "Text",
+        "Varchar",
+        "Text",
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c182d8e186f28b45148457241e8b9d398c4e9b962fc3e10566edbc9326c42ef2"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ai_provider_connections SET status = 'invalid', updated_at = NOW() WHERE user_id = $1 AND provider = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4b8dd941a1b3a46dba9e99a73a9f6ee24cbe39650bff5c5af4fbb2ffb44ca887"
+}

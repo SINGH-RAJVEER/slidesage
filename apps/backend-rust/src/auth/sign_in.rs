@@ -3,7 +3,6 @@
 use std::{
 	fmt,
 	net::SocketAddr,
-	sync::{Arc, OnceLock},
 };
 
 use axum::{
@@ -23,7 +22,6 @@ use serde::{
 };
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use tokio::sync::Semaphore;
 
 use super::http::{User, response};
 use crate::http::ApiState;
@@ -59,19 +57,7 @@ async fn sign_in(State(state): State<ApiState>, request: Request) -> Response {
 	};
 	// Keep expensive scrypt off Tokio's executor, with at most two concurrent
 	// derivations. The permit lives in the task even if the HTTP request is cancelled.
-	static PASSWORD_WORKERS: OnceLock<Arc<Semaphore>> = OnceLock::new();
-	let permit = PASSWORD_WORKERS
-		.get_or_init(|| Arc::new(Semaphore::new(2)))
-		.clone()
-		.acquire_owned()
-		.await
-		.expect("password semaphore stays open");
-	let verified = tokio::task::spawn_blocking(move || {
-		let _permit = permit;
-		super::password::verify_password(&hash, &input.password)
-	})
-	.await
-	.unwrap_or(false);
+	let verified = super::password::verify(hash, input.password).await;
 	if !verified {
 		return credentials_error();
 	}
@@ -188,8 +174,23 @@ pub(super) async fn protect(
 ) -> Response {
 	let address = client_address(&request);
 	let now = Utc::now();
+	let path = request.uri().path();
+	let profile = path == "/profile" || path.starts_with("/profile/");
+	let (ip_scope, email_scope, ip_limit, email_limit, seconds) = if profile {
+		("profile-mutation", "", 10, 0, 900)
+	} else if path.starts_with("/auth/sign-up/") {
+		("auth-sign-up-ip", "auth-sign-up-email", 20, 5, 3600)
+	} else if path.starts_with("/auth/email-otp/") {
+		("auth-email-otp-ip", "auth-email-otp-email", 20, 5, 3600)
+	} else {
+		("auth-sign-in-ip", "auth-sign-in-email", 30, 10, 900)
+	};
+	let identity = if profile {
+		state.auth.user_id(request.headers()).filter(|value| !value.is_empty()).map(String::into_bytes)
+	} else { None };
+	if profile && identity.is_none() { return next.run(request).await; }
 	let mut bytes = Vec::new();
-	let mut body = std::mem::replace(request.body_mut(), Body::empty());
+	let mut body = if profile { Body::empty() } else { std::mem::replace(request.body_mut(), Body::empty()) };
 	let mut read_failed = false;
 	while bytes.len() <= BODY_LIMIT {
 		match body.frame().await {
@@ -215,18 +216,18 @@ pub(super) async fn protect(
 	} else {
 		String::new()
 	};
-	*request.body_mut() = if read_failed {
+	if !profile { *request.body_mut() = if read_failed {
 		Body::empty()
 	} else {
 		Body::from(bytes)
-	};
-	let start = DateTime::from_timestamp(now.timestamp().div_euclid(900) * 900, 0).unwrap();
-	let expiry = start + chrono::Duration::minutes(15);
+	}; }
+	let start = DateTime::from_timestamp(now.timestamp().div_euclid(seconds) * seconds, 0).unwrap();
+	let expiry = start + chrono::Duration::seconds(seconds);
 	for (scope, key, limit) in [
-		("auth-sign-in-ip", address, 30),
-		("auth-sign-in-email", email.into_bytes(), 10),
+		(ip_scope, identity.unwrap_or(address), ip_limit),
+		(email_scope, email.into_bytes(), email_limit),
 	] {
-		if scope.ends_with("-email") && key.is_empty() {
+		if scope.is_empty() || (scope.ends_with("-email") && key.is_empty()) {
 			continue;
 		}
 		let mut digest = Sha256::new();

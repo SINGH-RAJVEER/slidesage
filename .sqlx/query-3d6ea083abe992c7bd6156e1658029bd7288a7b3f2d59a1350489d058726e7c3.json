@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE payments SET razorpay_payment_id = $1, status = 'paid', updated_at = NOW() WHERE razorpay_order_id = $2 AND status = 'created' AND amount_paise::bigint = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3d6ea083abe992c7bd6156e1658029bd7288a7b3f2d59a1350489d058726e7c3"
+}

@@ -19,10 +19,13 @@ pub fn router(state: ApiState) -> Router {
 		.route("/auth/sign-out", post(sign_out))
 		.merge(super::sign_in::routes(state.clone()))
 		.merge(super::sign_in_options::routes(state.clone()))
+		.merge(super::accounts::routes(state.clone()))
+		.merge(super::avatar::routes(state.clone()))
+		.merge(super::social::routes(state.clone()))
 		.with_state(state)
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct User {
 	pub(super) id: String,
@@ -36,7 +39,7 @@ pub(super) struct User {
 	pub(super) updated_at: String,
 }
 
-async fn authenticate(state: &ApiState, headers: &HeaderMap) -> Option<(String, User)> {
+pub(super) async fn authenticate(state: &ApiState, headers: &HeaderMap) -> Option<(String, User)> {
 	let (token, user_id) = state.auth.session(headers)?;
 	// Preserve the existing PostgreSQL floating-point conversion and user lookup.
 	let row = sqlx::query!(

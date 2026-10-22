@@ -38,6 +38,11 @@ async fn main() -> std::io::Result<()> {
 				.map_err(std::io::Error::other)?;
 			let state = slidesage_backend::http::ApiState {
 				database,
+				stock: slidesage_backend::photos::Stock::from_env().map(std::sync::Arc::new),
+				converter: slidesage_backend::converter_client::Converter::from_env()
+					.map(std::sync::Arc::new),
+				payments: slidesage_backend::payments::PaymentsClient::from_env()
+					.map_err(std::io::Error::other)?,
 				objects: std::env::var("PRESENTATION_STORAGE_DIR")
 					.ok()
 					.filter(|root| !root.trim().is_empty())

@@ -219,6 +219,9 @@ mod tests {
 		database.close().await;
 		let secret = b"asset-read-test-secret-32-bytes-long";
 		let app = router(ApiState {
+			converter: None,
+			payments: None,
+		stock: None,
 			database,
 			auth: crate::auth::request::RequestAuth::new(secret, "slidesage_token"),
 			rate_limit_secret: String::new(),

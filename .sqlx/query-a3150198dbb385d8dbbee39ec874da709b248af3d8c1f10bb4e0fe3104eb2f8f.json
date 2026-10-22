@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO card_assets (presentation_id,sha256,object_key,mime_type,byte_size,width,height,source,remote_url) VALUES($1,$2,NULL,'image/jpeg',NULL,$3,$4,$5::text::jsonb,$6) ON CONFLICT(presentation_id,sha256) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bpchar",
+        "Int4",
+        "Int4",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a3150198dbb385d8dbbee39ec874da709b248af3d8c1f10bb4e0fe3104eb2f8f"
+}

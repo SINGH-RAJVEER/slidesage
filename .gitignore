@@ -38,6 +38,7 @@ apps/api/migrate
 
 # Rust backend build artifacts
 /target/
+**/target/
 
 # Release binaries compiled for the container images
 /dist

@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT current_card_revision FROM presentations WHERE id=$1 AND user_id=$2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "current_card_revision",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "presentations",
+            "name": "current_card_revision"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "80383c20eae376b58af9455e268750c887ea1e6cebc4581101369688dee1cb70"
+}

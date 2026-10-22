@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT selected_provider, selected_model FROM user_ai_preferences WHERE user_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "selected_provider",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "user_ai_preferences",
+            "name": "selected_provider"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "selected_model",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "user_ai_preferences",
+            "name": "selected_model"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      true
+    ]
+  },
+  "hash": "79dd6354845a0de5703631d623a40078af1c467698d8bd731669ff44852e8c08"
+}

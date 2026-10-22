@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ai_provider_connections SET last_used_at = NOW(), updated_at = NOW() WHERE user_id = $1 AND provider = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9d38c432dc3e84692d1d85728843b7de96cccd06f121358eb197e0047471e00d"
+}

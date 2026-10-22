@@ -39,6 +39,92 @@ impl FileBlobStore {
 		}
 		tokio::fs::File::open(self.root.join(key)).await
 	}
+
+	/// Install a complete content-addressed object without replacing existing bytes.
+	pub async fn put_immutable(
+		&self,
+		key: &str,
+		bytes: &[u8],
+		size: i64,
+		content_type: &str,
+		digest: &str,
+	) -> io::Result<()> {
+		use sha2::{Digest, Sha256};
+		use tokio::io::{AsyncReadExt, AsyncWriteExt};
+		if !valid_key(key)
+			|| size <= 0
+			|| content_type.trim().is_empty()
+			|| digest.len() != 64
+			|| !digest
+				.bytes()
+				.all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+		{
+			return Err(io::Error::new(
+				io::ErrorKind::InvalidInput,
+				"invalid immutable object write",
+			));
+		}
+		if bytes.len() as i64 != size {
+			return Err(io::Error::new(
+				io::ErrorKind::InvalidData,
+				"object size does not match the declared size",
+			));
+		}
+		if hex::encode(Sha256::digest(bytes)) != digest {
+			return Err(io::Error::new(
+				io::ErrorKind::InvalidData,
+				"object SHA-256 does not match the declared digest",
+			));
+		}
+		let target = self.root.join(key);
+		let directory = target.parent().expect("object has a parent");
+		let mut builder = tokio::fs::DirBuilder::new();
+		builder.recursive(true);
+		#[cfg(unix)]
+		{
+			builder.mode(0o750);
+		}
+		builder.create(directory).await?;
+		let temporary = directory.join(format!(".upload-{}", uuid::Uuid::new_v4()));
+		let result = async {
+			let mut options = tokio::fs::OpenOptions::new();
+			options.write(true).create_new(true);
+			#[cfg(unix)]
+			{
+				options.mode(0o600);
+			}
+			let mut file = options.open(&temporary).await?;
+			file.write_all(bytes).await?;
+			file.sync_all().await?;
+			drop(file);
+			match tokio::fs::hard_link(&temporary, &target).await {
+				Ok(()) => Ok(()),
+				Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
+					let mut file = tokio::fs::File::open(&target).await?;
+					if file.metadata().await?.len() != size as u64 {
+						return Err(io::Error::new(
+							io::ErrorKind::AlreadyExists,
+							"immutable object contains different content",
+						));
+					}
+					let mut stored = Vec::with_capacity(bytes.len());
+					file.read_to_end(&mut stored).await?;
+					if hex::encode(Sha256::digest(&stored)) == digest {
+						Ok(())
+					} else {
+						Err(io::Error::new(
+							io::ErrorKind::AlreadyExists,
+							"immutable object contains different content",
+						))
+					}
+				}
+				Err(error) => Err(error),
+			}
+		}
+		.await;
+		let _ = tokio::fs::remove_file(temporary).await;
+		result
+	}
 }
 
 fn valid_key(key: &str) -> bool {

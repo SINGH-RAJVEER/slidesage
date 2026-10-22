@@ -14,6 +14,9 @@ pub struct ApiState {
 	pub rate_limit_secret: String,
 	pub cache: Option<std::sync::Arc<dyn crate::cache::Store>>,
 	pub objects: Option<std::sync::Arc<crate::object_store::FileBlobStore>>,
+	pub converter: Option<std::sync::Arc<crate::converter_client::Converter>>,
+	pub payments: Option<std::sync::Arc<crate::payments::PaymentsClient>>,
+	pub stock: Option<std::sync::Arc<crate::photos::Stock>>,
 }
 
 /// Development-only partial router. Other application routes have not been ported.
@@ -31,6 +34,11 @@ pub fn router_with_database(security: Security, state: ApiState) -> Router {
 			.merge(crate::shares::router(state.clone()))
 			.merge(crate::shared_presentations::router(state.clone()))
 			.merge(crate::asset_reads::router(state.clone()))
+			.merge(crate::ai::router(state.clone()))
+			.merge(crate::payments::router(state.clone()))
+			.merge(crate::document_mutations::router(state.clone()))
+			.merge(crate::photos::router(state.clone()))
+			.merge(crate::export::router(state.clone()))
 			.merge(crate::feedback::router(state))
 			.method_not_allowed_fallback(not_found),
 	)

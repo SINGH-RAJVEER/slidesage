@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sha256::text AS \"sha256!\" FROM card_assets WHERE presentation_id = $1 ORDER BY sha256",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sha256!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "113d18d46be9aa8519be878c806359f2eab60e9e84a1eaf245ec4643981c30c8"
+}

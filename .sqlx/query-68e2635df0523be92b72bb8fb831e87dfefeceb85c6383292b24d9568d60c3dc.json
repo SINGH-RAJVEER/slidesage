@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT COUNT(*) AS \"count!\" FROM card_assets WHERE presentation_id=$1 AND sha256=ANY($2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "BpcharArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "68e2635df0523be92b72bb8fb831e87dfefeceb85c6383292b24d9568d60c3dc"
+}

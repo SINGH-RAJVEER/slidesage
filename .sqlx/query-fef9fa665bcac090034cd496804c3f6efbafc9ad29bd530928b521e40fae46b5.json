@@ -1,0 +1,125 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT provider, encrypted_api_key, encryption_iv, encryption_key_version, key_last_four, status, enabled, validated_at, last_used_at FROM ai_provider_connections WHERE user_id = $1 AND provider = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "provider",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "ai_provider_connections",
+            "name": "provider"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "encrypted_api_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ai_provider_connections",
+            "name": "encrypted_api_key"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "encryption_iv",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ai_provider_connections",
+            "name": "encryption_iv"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "encryption_key_version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "ai_provider_connections",
+            "name": "encryption_key_version"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "key_last_four",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "ai_provider_connections",
+            "name": "key_last_four"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "status",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "ai_provider_connections",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "ai_provider_connections",
+            "name": "enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "validated_at",
+        "type_info": "Timestamp",
+        "origin": {
+          "Table": {
+            "table": "ai_provider_connections",
+            "name": "validated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "last_used_at",
+        "type_info": "Timestamp",
+        "origin": {
+          "Table": {
+            "table": "ai_provider_connections",
+            "name": "last_used_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "fef9fa665bcac090034cd496804c3f6efbafc9ad29bd530928b521e40fae46b5"
+}

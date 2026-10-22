@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO payments (id, user_id, razorpay_order_id, amount_paise, tokens_granted_millis, status) VALUES (md5(random()::text || clock_timestamp()::text), $1, $2, $3, $4, 'created')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "48caeea30b61097ab0123c78391fae7987f008194ea8ff628916b09b17e68e64"
+}

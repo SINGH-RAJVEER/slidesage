@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM user_ai_preferences WHERE user_id = $1 AND selected_provider = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f2414b4c5e7a8329cabccd09c3751f2906d703f395fc6fe34711c7f47b4ad75a"
+}

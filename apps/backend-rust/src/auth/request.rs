@@ -10,6 +10,8 @@ pub struct RequestAuth {
 }
 
 impl RequestAuth {
+	pub(super) fn oauth_secret(&self) -> &[u8] { &self.secret }
+
 	pub fn new(secret: &[u8], cookie_name: &str) -> Self {
 		Self {
 			secret: secret.to_vec(),
@@ -48,6 +50,18 @@ impl RequestAuth {
 
 	pub(super) fn sign_in_token(&self, user_id: &str, email: &str, now: i64) -> Option<String> {
 		super::jwt::issue_token(&self.secret, user_id, email, now, 7 * 24 * 3600).ok()
+	}
+
+	pub(super) fn otp_hash(&self, user_id: &str, email: &str, code: &str) -> String {
+		use hmac::{Hmac, Mac};
+		let mut mac = Hmac::<sha2::Sha256>::new_from_slice(&self.secret)
+			.expect("HMAC accepts every secret length");
+		mac.update(user_id.as_bytes());
+		mac.update(b"\0");
+		mac.update(email.as_bytes());
+		mac.update(b"\0");
+		mac.update(code.as_bytes());
+		hex::encode(mac.finalize().into_bytes())
 	}
 
 	pub(super) fn sign_in_cookie(

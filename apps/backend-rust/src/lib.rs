@@ -1,13 +1,19 @@
 #![forbid(unsafe_code)]
 
 pub mod asset_reads;
+pub mod ai;
 pub mod auth;
 pub mod billing;
 pub mod cache;
 pub mod card_documents;
+pub mod converter_client;
+pub mod document_mutations;
 pub mod feedback;
+pub mod export;
 pub mod http;
 pub mod object_store;
+pub mod payments;
+pub mod photos;
 pub mod presentations;
 pub mod shared_presentations;
 pub mod shares;

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE presentations SET title=$1, slides_data=slides_data || $2::text::jsonb, revision=revision+1, updated_at=NOW() WHERE id=$3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d4302f531f906847a36ef67cf78def3706c6dc45c3741ab260108d7f4788ea43"
+}
