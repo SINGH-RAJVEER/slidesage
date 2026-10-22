@@ -22,6 +22,12 @@
 - A blocked script, an unfilled unit (`data-ad-status="unfilled"`), or no answer within 15 seconds removes the slot. A page without an ad looks the same as an ad-free page, with no label, gap, or reserved space.
 - Shared decks (`/s/:token`), the deck viewer and editor, export, purchase, auth, landing, settings, and error pages never show ads.
 
+## Personalization
+
+- Readers can turn off personalized ads in Settings under Privacy (`personalizedAds` on the profile). `AdSlot` passes the choice to `requestAd`, which sets `adsbygoogle.requestNonPersonalizedAds` before each request. AdSense then serves contextual ads.
+- AdSense applies the flag to new requests, so a change takes effect on the next page load.
+- Non-personalized ads still use cookies for frequency capping and reporting, so the consent message below is still required.
+
 ## Code
 
 | Piece | Location |
