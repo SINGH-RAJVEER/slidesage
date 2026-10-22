@@ -6,15 +6,17 @@ import (
 )
 
 type User struct {
-	ID            string    `json:"id"`
-	Name          string    `json:"name"`
-	Email         string    `json:"email"`
-	EmailVerified bool      `json:"emailVerified"`
-	Image         *string   `json:"image"`
-	SlideTokens   float64   `json:"slideTokens"`
-	LandingPage   string    `json:"landingPage"`
-	CreatedAt     time.Time `json:"createdAt"`
-	UpdatedAt     time.Time `json:"updatedAt"`
+	ID                 string    `json:"id"`
+	Name               string    `json:"name"`
+	Email              string    `json:"email"`
+	EmailVerified      bool      `json:"emailVerified"`
+	Image              *string   `json:"image"`
+	SlideTokens        float64   `json:"slideTokens"`
+	LandingPage        string    `json:"landingPage"`
+	DiagnosticsEnabled bool      `json:"diagnosticsEnabled"`
+	PersonalizedAds    bool      `json:"personalizedAds"`
+	CreatedAt          time.Time `json:"createdAt"`
+	UpdatedAt          time.Time `json:"updatedAt"`
 }
 
 type JWTAuth struct {
