@@ -59,6 +59,8 @@ export function AdSlot({
 	const callbacks = useRef({ onFilled, onUnavailable });
 	callbacks.current = { onFilled, onUnavailable };
 	const clientId = unit?.clientId;
+	const personalized = useRef(true);
+	personalized.current = unit?.personalized ?? true;
 
 	useEffect(() => {
 		if (!clientId) return;
@@ -67,7 +69,7 @@ export function AdSlot({
 			() => {
 				if (cancelled || requested.current || !insRef.current) return;
 				requested.current = true;
-				requestAd();
+				requestAd(personalized.current);
 			},
 			() => {
 				if (!cancelled) setState("unavailable");

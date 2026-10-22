@@ -9,6 +9,8 @@ export interface SessionUser {
 	emailVerified: boolean;
 	slideTokens: number;
 	landingPage?: LandingPage;
+	diagnosticsEnabled?: boolean;
+	personalizedAds?: boolean;
 	createdAt: string;
 	updatedAt: string;
 }

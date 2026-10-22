@@ -151,6 +151,10 @@ export interface UserProfile {
 	emailVerified: boolean;
 	slideTokens: number;
 	landingPage: LandingPage;
+	/** Whether traces of this user's requests and generations are kept. */
+	diagnosticsEnabled: boolean;
+	/** Whether AdSense may personalize the ads this user sees. */
+	personalizedAds: boolean;
 	createdAt: string;
 }
 
@@ -166,6 +170,8 @@ export interface UpdateProfileRequest {
 	currentPassword?: string;
 	newPassword?: string;
 	landingPage?: LandingPage;
+	diagnosticsEnabled?: boolean;
+	personalizedAds?: boolean;
 }
 
 export interface UpdateAvatarRequest {
