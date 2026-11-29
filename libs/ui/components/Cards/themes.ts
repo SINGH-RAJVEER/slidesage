@@ -1,5 +1,24 @@
 import { CARD_THEME_DEFINITIONS, type ThemeId } from "@slidesage/cards";
 import type { CSSProperties } from "react";
+/*
+ * The theme fonts, self-hosted. Every themed render reads CARD_THEMES, so the
+ * @font-face rules ship with the slide code instead of in the global
+ * stylesheet, and a page that shows no slides never loads them. Each face
+ * downloads only when text uses it, and only for the scripts on the page.
+ * CardView refits once they arrive. The styles match THEME_FONTS: weights
+ * 400-700, with italic 400 and 700 where the family has italics.
+ */
+import "@fontsource-variable/dm-sans/wght.css";
+import "@fontsource-variable/dm-sans/wght-italic.css";
+import "@fontsource-variable/fraunces/wght.css";
+import "@fontsource-variable/fraunces/wght-italic.css";
+import "@fontsource-variable/space-grotesk/wght.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/400-italic.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import "@fontsource/ibm-plex-mono/700.css";
+import "@fontsource/ibm-plex-mono/700-italic.css";
 
 /** Class names kept compatible with existing CardView consumers. */
 export interface CardTheme {

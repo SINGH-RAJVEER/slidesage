@@ -15,7 +15,7 @@ export interface ThemeFont {
 	face: string;
 	/** Browser stack, including fallbacks when the parent has not loaded the font. */
 	cssFamily: string;
-	/** Google Fonts family to load in the parent app, absent for system fonts. */
+	/** Google Fonts family name, absent for system fonts. The web app self-hosts these. */
 	googleFamily?: string;
 	weights: readonly number[];
 }
@@ -94,19 +94,19 @@ const georgia: ThemeFont = {
 export const THEME_FONTS = {
 	dmSans: {
 		face: "DM Sans",
-		cssFamily: "'DM Sans', Arial, sans-serif",
+		cssFamily: "'DM Sans Variable', 'DM Sans', Arial, sans-serif",
 		googleFamily: "DM Sans",
 		weights: [400, 500, 600, 700],
 	},
 	fraunces: {
 		face: "Fraunces",
-		cssFamily: "Fraunces, Georgia, serif",
+		cssFamily: "'Fraunces Variable', Fraunces, Georgia, serif",
 		googleFamily: "Fraunces",
 		weights: [400, 500, 600, 700],
 	},
 	spaceGrotesk: {
 		face: "Space Grotesk",
-		cssFamily: "'Space Grotesk', 'Trebuchet MS', Arial, sans-serif",
+		cssFamily: "'Space Grotesk Variable', 'Space Grotesk', 'Trebuchet MS', Arial, sans-serif",
 		googleFamily: "Space Grotesk",
 		weights: [400, 500, 600, 700],
 	},
