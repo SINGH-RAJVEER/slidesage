@@ -19,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import Header from "../../app/Header";
 import { ROUTES } from "../../app/router/paths";
 import { isRecord, usePageDraft } from "../../hooks/usePageDraft";
+import { PasskeysSection } from "./PasskeysSection";
 import { takeProfile } from "./settings-data";
 
 const AVATAR_URL_DEBOUNCE_MS = 800;
@@ -784,6 +785,17 @@ export default function ProfilePage() {
 							</p>
 						)}
 					</div>
+
+					<PasskeysSection
+						onError={(message) => {
+							setSuccess(null);
+							setError(message);
+						}}
+						onSuccess={(message) => {
+							setError(null);
+							setSuccess(message);
+						}}
+					/>
 
 					{/* Account Info */}
 					<div className="border-t border-white/10 py-8">

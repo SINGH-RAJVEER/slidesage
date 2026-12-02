@@ -2,16 +2,21 @@ import { useAuth } from "@slidesage/ui";
 import { Button } from "@slidesage/ui/components/button";
 import { FloatingNotice } from "@slidesage/ui/components/FloatingNotice";
 import { LoadingScreen } from "@slidesage/ui/components/loading-screen";
-import { auth } from "@slidesage/ui/lib/auth-client";
+import {
+	auth,
+	isPasskeyCancellation,
+	passkeys,
+	passkeysSupported,
+} from "@slidesage/ui/lib/auth-client";
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Header from "../../app/Header";
 import { useHorizonPageReady } from "../../app/transitions/HorizonTransition";
 
 function sanitizeRedirectPath(value: string | null) {
-	if (!value) return "/";
-	if (!value.startsWith("/")) return "/";
-	if (value.startsWith("//")) return "/";
+	if (!value?.startsWith("/") || value.startsWith("//") || /[\\\t\r\n]/.test(value)) {
+		return "/";
+	}
 	return value;
 }
 
@@ -44,17 +49,17 @@ export default function SignInPage() {
 	const [submitting, setSubmitting] = useState(false);
 	const [switching, setSwitching] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [canUsePasskey] = useState(passkeysSupported);
 	const signUpTo =
 		redirectTo === "/" ? "/sign-up" : `/sign-up?redirect_url=${encodeURIComponent(redirectTo)}`;
 	const normalizedEmail = email.trim().toLowerCase();
 	const emailQuery = `email=${encodeURIComponent(normalizedEmail)}&redirect_url=${encodeURIComponent(redirectTo)}`;
 
-	// Redirect to dashboard if already signed in
 	useEffect(() => {
 		if (isSignedIn) {
-			navigate("/");
+			navigate(redirectTo, { replace: true });
 		}
-	}, [isSignedIn, navigate]);
+	}, [isSignedIn, navigate, redirectTo]);
 
 	const handleGoogleSignIn = async () => {
 		try {
@@ -77,6 +82,23 @@ export default function SignInPage() {
 			window.location.href = result.url;
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "GitHub sign-in failed.");
+		}
+	};
+
+	const handlePasskeySignIn = async () => {
+		setError(null);
+		setSubmitting(true);
+
+		try {
+			await passkeys.signIn({ rememberMe });
+			await refreshSession({ force: true });
+			navigate(redirectTo, { replace: true });
+		} catch (err) {
+			// Closing the browser prompt is not an error worth reporting.
+			if (isPasskeyCancellation(err)) return;
+			setError(err instanceof Error ? err.message : "Passkey sign-in failed.");
+		} finally {
+			setSubmitting(false);
 		}
 	};
 
@@ -239,6 +261,16 @@ export default function SignInPage() {
 							>
 								{submitting ? "Checking..." : "Continue"}
 							</Button>
+							{canUsePasskey ? (
+								<Button
+									type="button"
+									onClick={handlePasskeySignIn}
+									className={secondaryButtonClassName}
+									disabled={submitting}
+								>
+									Sign in with a passkey
+								</Button>
+							) : null}
 						</form>
 					) : null}
 
