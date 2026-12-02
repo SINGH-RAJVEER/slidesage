@@ -1,3 +1,4 @@
+import { Button } from "@slidesage/ui/components/button";
 import { isRouteErrorResponse, Link, useRouteError } from "react-router-dom";
 
 export default function RouteErrorPage() {
@@ -16,27 +17,21 @@ export default function RouteErrorPage() {
 			: "Unexpected error.";
 
 	return (
-		<div className="min-h-screen bg-transparent flex items-center justify-center px-6">
-			<div className="max-w-2xl w-full border border-white/10 bg-white/5 backdrop-blur-md rounded-2xl p-10 shadow-2xl">
-				<div className="text-white text-2xl font-semibold">{title}</div>
-				<p className="text-white/70 mt-3 break-words">{message}</p>
-
-				<div className="mt-8 flex items-center gap-3">
-					<Link
-						to="/"
-						className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white transition"
-					>
-						Back to Home
-					</Link>
-					<button
-						type="button"
-						onClick={() => window.location.reload()}
-						className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white transition"
-					>
-						Reload
-					</button>
-				</div>
+		<main className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
+			<h1 className="font-serif text-4xl text-[#f3ead5]">{title}</h1>
+			<p className="mt-4 max-w-xl break-words text-white/60">{message}</p>
+			<div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+				<Button asChild variant="secondary">
+					<Link to="/">Back to Home</Link>
+				</Button>
+				<Button
+					variant="ghost"
+					className="text-white/60 hover:text-white"
+					onClick={() => window.location.reload()}
+				>
+					Reload
+				</Button>
 			</div>
-		</div>
+		</main>
 	);
 }

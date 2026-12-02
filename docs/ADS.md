@@ -10,17 +10,16 @@
 
 | Page | Desktop layout | Mobile layout |
 | --- | --- | --- |
-| `/generate` | Up to 728 x 90 below the prompt, at the bottom of the page | 320 x 50 anchored banner |
-| `/presentations` | Up to 970 x 90 between the search bar and the grid | 320 x 50 anchored banner |
-| `/marketplace` | Up to 970 x 90 as a full-width row after the first row of templates | 320 x 50 anchored banner |
+| `/marketplace` | Up to 970 x 90 as a full-width row after the first row of templates | None |
 
-- Each page shows one ad at a time: the inline unit on the desktop layout, or the anchored banner on the mobile layout. The two follow the app's shared breakpoint, so a phone held sideways gets the banner; see [Mobile UI](MOBILE_UI.md). Slots that are hidden at the current size are not rendered, so AdSense never fills a zero-width unit.
+- AdSense does not allow ads on screens without publisher content: tool screens, empty states, or screens used for navigation. The template marketplace is the only app page whose main job is browsing content, so it is the only placement.
+- `/generate` and `/presentations` show no ads. One is a prompt form and the other is the reader's own list, which is empty for a new account. There is also no anchored banner on the mobile layout, because it sat directly above the tab bar.
+- The inline unit follows the app's shared breakpoint and renders only on the desktop layout; see [Mobile UI](MOBILE_UI.md). A slot that is hidden at the current size is not rendered, so AdSense never fills a zero-width unit.
 - The marketplace row follows the first two templates when the grid has two columns and the first three when it has three. A search that leaves no second row shows no ad.
-- The anchored banner is fixed to the bottom of the screen through a portal, directly above the tab bar when one is showing, and leaves a spacer at the end of the page so the last item can scroll above it.
 - Every slot that shows an ad carries a "Sponsored" label and a Remove ads link to `/purchase`.
-- A slot stays invisible until AdSense marks it `data-ad-status="filled"`. While AdSense decides, the unit keeps its full size so AdSense requests the right ad, but it is transparent, out of the page layout, and inert. The anchored banner's bar and spacer also wait for the ad.
+- A slot stays invisible until AdSense marks it `data-ad-status="filled"`. While AdSense decides, the unit keeps its full size so AdSense requests the right ad, but it is transparent, out of the page layout, and inert.
 - A blocked script, an unfilled unit (`data-ad-status="unfilled"`), or no answer within 15 seconds removes the slot. A page without an ad looks the same as an ad-free page, with no label, gap, or reserved space.
-- Shared decks (`/s/:token`), the deck viewer and editor, export, purchase, auth, landing, settings, and error pages never show display ads. The purchase page offers opt-in rewarded ads for points, which play only when the user asks; see [Ad rewards](AD_REWARDS.md).
+- Shared decks (`/s/:token`), generate, presentations, the deck viewer and editor, export, purchase, auth, landing, settings, the public information pages, and error pages never show display ads. The purchase page offers opt-in rewarded ads for points, which play only when the user asks; see [Ad rewards](AD_REWARDS.md).
 
 ## Code
 
@@ -29,7 +28,7 @@
 | Config, eligibility, script loader | `libs/ui/lib/ads.ts` |
 | `useAdsEligible`, `useAdUnit` | `libs/ui/hooks/useAds.ts` |
 | `AdSlot` | `libs/ui/components/AdSlot.tsx` |
-| `InlineAd`, `AnchoredAd` | `apps/web/src/app/Ads.tsx` |
+| `InlineAd` | `apps/web/src/app/Ads.tsx` |
 | `ads.txt` generation | `apps/web/vite.config.ts` |
 
 ## Configuration
@@ -37,10 +36,7 @@
 | Variable | Purpose |
 | --- | --- |
 | `VITE_ADSENSE_CLIENT_ID` | AdSense publisher ID, `ca-pub-` followed by digits |
-| `VITE_ADSENSE_SLOT_GENERATE` | Ad unit ID for `/generate` |
-| `VITE_ADSENSE_SLOT_PRESENTATIONS` | Ad unit ID for `/presentations` |
 | `VITE_ADSENSE_SLOT_MARKETPLACE` | Ad unit ID for `/marketplace` |
-| `VITE_ADSENSE_SLOT_ANCHOR` | Ad unit ID for the mobile anchored banner |
 
 - Without a valid publisher ID there are no ads anywhere, which is how development, tests, and preview builds run. A placement without a valid numeric unit ID stays empty.
 - Create the units in AdSense as display units. The slots set their own width and height, so AdSense serves a size that fits.
@@ -49,6 +45,6 @@
 
 ## Before turning ads on
 
-- Every ad page requires sign-in. Add crawler login in AdSense so Google can see the pages it targets.
-- Serve a Google-certified consent message to EEA, UK, and Swiss readers. AdSense Privacy & Messaging provides one without code changes.
-- Publish a privacy policy that covers ad cookies before enabling the publisher ID.
+- The marketplace requires sign-in. Add crawler login in AdSense so Google can see it.
+- Serve a Google-certified consent message to EEA, UK, and Swiss readers. AdSense Privacy & Messaging provides one without code changes. The privacy policy states that these readers are asked for consent, so it must be on before ads run.
+- The privacy policy at `/privacy` covers ad cookies and links Google's ad settings and partner-sites pages. See [Public pages](PUBLIC_PAGES.md).

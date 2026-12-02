@@ -3,7 +3,7 @@ import { SearchBar } from "@slidesage/ui/components/SearchBar";
 import { useMediaQuery } from "@slidesage/ui/hooks/useMediaQuery";
 import { Fragment, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AnchoredAd, InlineAd } from "../../app/Ads";
+import { InlineAd } from "../../app/Ads";
 import Header from "../../app/Header";
 import { ROUTES } from "../../app/router/paths";
 import { useHorizonPageReady } from "../../app/transitions/HorizonTransition";
@@ -100,7 +100,6 @@ export default function MarketplacePage() {
 						)}
 					</div>
 				</section>
-				<AnchoredAd />
 			</main>
 		</div>
 	);

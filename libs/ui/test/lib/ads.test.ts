@@ -26,9 +26,14 @@ describe("ads config", () => {
 		expect(
 			readAdsConfig({
 				VITE_ADSENSE_CLIENT_ID: " ca-pub-1234567890123456 ",
-				VITE_ADSENSE_SLOT_GENERATE: "1234567890",
+				VITE_ADSENSE_SLOT_MARKETPLACE: "1234567890",
+			}),
+		).toEqual({ clientId: "ca-pub-1234567890123456", slots: { marketplace: "1234567890" } });
+		expect(
+			readAdsConfig({
+				VITE_ADSENSE_CLIENT_ID: "ca-pub-1234567890123456",
 				VITE_ADSENSE_SLOT_MARKETPLACE: "not-a-slot",
 			}),
-		).toEqual({ clientId: "ca-pub-1234567890123456", slots: { generate: "1234567890" } });
+		).toEqual({ clientId: "ca-pub-1234567890123456", slots: {} });
 	});
 });

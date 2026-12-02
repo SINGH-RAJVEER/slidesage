@@ -11,6 +11,7 @@ import {
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Header from "../../app/Header";
+import { SiteFooter } from "../../app/SiteFooter";
 import { useHorizonPageReady } from "../../app/transitions/HorizonTransition";
 
 function sanitizeRedirectPath(value: string | null) {
@@ -418,6 +419,7 @@ export default function SignInPage() {
 					</p>
 				</div>
 			</div>
+			<SiteFooter />
 		</div>
 	);
 }
