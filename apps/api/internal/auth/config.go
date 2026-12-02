@@ -27,7 +27,13 @@ type Config struct {
 	Now            func() time.Time
 	BaseURL        string
 	TrustedOrigins []string
-	HTTPClient     *http.Client
+	// WebAuthnRPID is the passkey relying party ID, the frontend's registrable
+	// domain. It defaults to the first trusted origin whose host is not an IP.
+	WebAuthnRPID string
+	// WebAuthnOrigins are the frontend origins allowed to run passkey
+	// ceremonies. They default to TrustedOrigins.
+	WebAuthnOrigins []string
+	HTTPClient      *http.Client
 }
 
 type ResendEmailSender struct {
@@ -196,6 +202,13 @@ func (config Config) normalized() Config {
 	}
 	if config.HTTPClient == nil {
 		config.HTTPClient = &http.Client{Timeout: 15 * time.Second}
+	}
+	if len(config.WebAuthnOrigins) == 0 {
+		config.WebAuthnOrigins = config.TrustedOrigins
+	}
+	config.WebAuthnRPID = strings.TrimSpace(config.WebAuthnRPID)
+	if config.WebAuthnRPID == "" {
+		config.WebAuthnRPID = defaultRPID(config.WebAuthnOrigins)
 	}
 	return config
 }

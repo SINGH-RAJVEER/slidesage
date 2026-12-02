@@ -1,6 +1,6 @@
 # Authentication
 
-- `apps/api/internal/auth` owns email/password and emailed-code sign-in, verification, sign-in, and reset OTPs, Google and GitHub OAuth, JWT cookies, and sign-out.
+- `apps/api/internal/auth` owns password, emailed-code, and passkey sign-in, verification and reset OTPs, Google and GitHub OAuth, JWT cookies, and sign-out.
 - Browser requests must include credentials. API clients may send the same JWT as `Authorization: Bearer <jwt>`.
 
 ## Configuration
@@ -33,6 +33,8 @@ CORS_ORIGINS=https://slidesage.app,https://www.slidesage.app
 | `POST` | `/auth/sign-in/email` | Sign in with a password |
 | `POST` | `/auth/sign-in/email-otp` | Sign in with an emailed OTP, optionally setting a password, and issue a JWT |
 | `POST` | `/auth/sign-in/options` | Report whether an account can sign in with a password |
+| `POST` | `/auth/sign-in/passkey/options` | Start passkey sign-in without an email address |
+| `POST` | `/auth/sign-in/passkey` | Verify a passkey assertion and issue a JWT |
 | `POST` | `/auth/sign-in/social` | Start OAuth |
 | `POST` | `/auth/email-otp/request-password-reset` | Send or replace a reset OTP |
 | `POST` | `/auth/email-otp/reset-password` | Reset or set a password using an OTP |
@@ -41,9 +43,22 @@ CORS_ORIGINS=https://slidesage.app,https://www.slidesage.app
 | `GET` | `/auth/callback/google` | Complete Google OAuth |
 | `GET` | `/auth/callback/github` | Complete GitHub OAuth |
 | `POST` | `/profile/email/verify` | Complete an authenticated email change |
+| `GET` | `/profile/passkeys` | List the signed-in account's passkeys and registration availability |
+| `POST` | `/profile/passkeys/options` | Start passkey registration for the signed-in account |
+| `POST` | `/profile/passkeys` | Verify and save a passkey for the signed-in account |
+| `DELETE` | `/profile/passkeys/{id}` | Remove a passkey from the signed-in account |
 
 - Use `libs/ui/lib/auth-client.ts` for browser flows. Its `AuthError` exposes backend codes such as `EMAIL_NOT_VERIFIED` and `INVALID_EMAIL_OR_PASSWORD`.
 - Auth failures with codes use top-level `code` and `message` fields.
+
+## Passkeys
+
+- Sign in with an existing method and open Profile → Passkeys to create a passkey. Give it a name so you can recognize it later. Each account can store up to 20 passkeys.
+- Choose **Sign in with a passkey** below the “or” divider on the sign-in page. The browser can find the saved credential without an email address. The device verifies you with a screen lock, PIN, or biometrics.
+- Removing a passkey in Profile prevents future sign-ins with that credential. The device or password manager may still list its copy until you remove it there.
+- Both options endpoints return `{ challengeId, options }`. Send `challengeId` and the serialized WebAuthn `credential` in the finish request. Registration accepts an optional `name`. Sign-in accepts optional `rememberMe` and uses the same JWT cookie as other sign-in methods.
+- Migration 42 adds the credential and challenge tables. Challenges expire after five minutes and each finish request consumes its challenge once. The API verifies the frontend origin, the relying party ID, and user verification in both ceremonies.
+- Use `http://localhost:5173` locally. Production uses HTTPS and the frontend domain `slidesage.app` as the relying party ID. Keep that ID stable because enrolled passkeys are scoped to it. See [environment variables](ENVIRONMENT_VARIABLES.md) for the origin settings.
 
 ## Signing out in the browser
 

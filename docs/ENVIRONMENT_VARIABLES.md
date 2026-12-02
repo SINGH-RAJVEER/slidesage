@@ -20,6 +20,8 @@
 | `CORS_ORIGINS` | No | Local frontend origins, `https://slidesage.app`, and `https://www.slidesage.app` | Comma-separated allowed web origins; trailing slashes are normalized |
 | `CORS_ORIGIN` | No | Default CORS origins | Single-origin fallback; trailing slashes are normalized |
 | `BETTER_AUTH_TRUSTED_ORIGINS` | No | `CORS_ORIGINS`, else the local frontend origins | Comma-separated auth callback origins; trailing slashes are normalized |
+| `WEBAUTHN_RP_ID` | No | First WebAuthn origin host that is not an IP address | Stable frontend domain for passkeys. Use `slidesage.app` in production and `localhost` in local development |
+| `WEBAUTHN_RP_ORIGINS` | No | `BETTER_AUTH_TRUSTED_ORIGINS` | Comma-separated frontend origins with scheme and optional port, without a path or trailing slash. Include them in `CORS_ORIGINS` when the API is on a separate origin |
 | `VITE_API_URL` | No | `http://localhost:8000` | Browser API origin without a path suffix; set production to `https://api.slidesage.app` |
 | `NODE_ENV` | No | `development` in devenv | Controls production auth and email-delivery safeguards; OTP values are never logged |
 
