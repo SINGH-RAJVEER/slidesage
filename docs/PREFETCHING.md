@@ -50,6 +50,7 @@
 
 - Pages reached only after an action (outline, research, generation submit), share links, and requests that are not GETs are never prefetched.
 - Route code is imported through `routeModules` in `apps/web/src/app/router/route-modules.ts`, so the router and a prefetch load the same chunk. `ROUTE_PREFETCHES` in `apps/web/src/app/prefetch.ts` maps a path to its code and data.
+- Authentication, profile, and settings pages load their code on demand. Links to those routes can warm the same chunks before navigation.
 
 ## Presentations
 

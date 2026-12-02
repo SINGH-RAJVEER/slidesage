@@ -1,16 +1,8 @@
 import { LoadingScreen } from "@slidesage/ui/components/loading-screen";
 import type { ComponentType } from "react";
 import { createBrowserRouter } from "react-router-dom";
-import CreatePasswordPage from "../../routes/auth/CreatePasswordPage";
-import ForgotPasswordPage from "../../routes/auth/ForgotPasswordPage";
-import ResetPasswordPage from "../../routes/auth/ResetPasswordPage";
-import SignInPage from "../../routes/auth/SignInPage";
-import SignUpPage from "../../routes/auth/SignUpPage";
-import VerifyEmailPage from "../../routes/auth/VerifyEmailPage";
 import NotFoundPage from "../../routes/NotFoundPage";
 import RouteErrorPage from "../../routes/RouteErrorPage";
-import ProfilePage from "../../routes/settings/ProfilePage";
-import SettingsPage from "../../routes/settings/SettingsPage";
 import EntranceRoute from "./EntranceRoute";
 import RequireSignedInLayout from "./RequireSignedInLayout";
 import RootLayout from "./RootLayout";
@@ -33,13 +25,15 @@ export const router = createBrowserRouter([
 			/* the landing page is always public, so a signed-in user can still
 			   reach it even when it is not their default page */
 			{ path: "landing", lazy: lazyRoute(routeModules.landing) },
-			{ path: "sign-in/*", element: <SignInPage /> },
-			{ path: "sign-in/verify", element: <VerifyEmailPage /> },
-			{ path: "sign-in/create-password", element: <CreatePasswordPage /> },
-			{ path: "sign-up/*", element: <SignUpPage /> },
-			{ path: "sign-up/verify-email", element: <VerifyEmailPage /> },
-			{ path: "forgot-password", element: <ForgotPasswordPage /> },
-			{ path: "reset-password", element: <ResetPasswordPage /> },
+			/* the auth pages load on demand, so a first visit to the landing page
+			   downloads none of their code */
+			{ path: "sign-in/*", lazy: lazyRoute(routeModules.signIn) },
+			{ path: "sign-in/verify", lazy: lazyRoute(routeModules.verifyEmail) },
+			{ path: "sign-in/create-password", lazy: lazyRoute(routeModules.createPassword) },
+			{ path: "sign-up/*", lazy: lazyRoute(routeModules.signUp) },
+			{ path: "sign-up/verify-email", lazy: lazyRoute(routeModules.verifyEmail) },
+			{ path: "forgot-password", lazy: lazyRoute(routeModules.forgotPassword) },
+			{ path: "reset-password", lazy: lazyRoute(routeModules.resetPassword) },
 			/* share links open without an account */
 			{
 				path: "s/:token",
@@ -48,8 +42,8 @@ export const router = createBrowserRouter([
 			{
 				element: <RequireSignedInLayout />,
 				children: [
-					{ path: "profile", element: <ProfilePage /> },
-					{ path: "settings", element: <SettingsPage /> },
+					{ path: "profile", lazy: lazyRoute(routeModules.profile) },
+					{ path: "settings", lazy: lazyRoute(routeModules.settings) },
 					{
 						path: "feedback",
 						lazy: lazyRoute(() => import("../../routes/feedback/FeedbackPage")),
