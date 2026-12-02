@@ -14,6 +14,8 @@ Public Pages build values are declared in root `wrangler.jsonc`, including the p
 
 `.github/workflows/deploy.yml` deploys automatically on pushes to `main`, including merged pull requests. It can also be dispatched manually on `main` after confirming `database_prepared`. It compiles the runtime, then uses Wrangler and Docker to build and publish the image and Worker, and checks public health and frontend CORS. The workflow does not migrate the database, upload runtime secrets, or change Pages settings. Confirm schema compatibility and runtime secrets before merging; production deployment follows the merge automatically. There is no push-to-VPS deployment or frontend container build.
 
+Apply migration 42 before deploying passkey support. It adds the tables used for passkey registration and sign-in. See [Passkeys](AUTH_API.md#passkeys) for relying party and origin configuration.
+
 Configure the `cloudflare-production` GitHub environment with secret `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID`. Restrict it to protected `main`. The account needs Workers Paid, Containers, Durable Objects, and enabled R2. Runtime secrets are uploaded directly with Wrangler; the workflow token is never included in an application image.
 
 ```bash
