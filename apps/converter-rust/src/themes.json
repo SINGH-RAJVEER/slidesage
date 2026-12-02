@@ -1,0 +1,455 @@
+{
+	"themes": {
+		"slate": {
+			"id": "slate",
+			"name": "Slate",
+			"description": "The original dark blue theme.",
+			"appearance": "dark",
+			"chart": {
+				"series": [
+					"#3987e5",
+					"#d95926",
+					"#199e70",
+					"#c98500",
+					"#d55181",
+					"#008300"
+				],
+				"positive": "#0ca30c",
+				"caution": "#fab219"
+			},
+			"curated": false,
+			"palette": {
+				"surface": "#1b2130",
+				"heading": "#ffffff",
+				"body": "#d1d3d6",
+				"muted": "#82858d",
+				"accent": "#7dd3fc",
+				"rule": "#323745"
+			},
+			"fonts": {
+				"heading": {
+					"face": "Arial",
+					"cssFamily": "Arial, Helvetica, sans-serif",
+					"weights": [
+						400,
+						600,
+						700
+					]
+				},
+				"body": {
+					"face": "Arial",
+					"cssFamily": "Arial, Helvetica, sans-serif",
+					"weights": [
+						400,
+						600,
+						700
+					]
+				}
+			}
+		},
+		"paper": {
+			"id": "paper",
+			"name": "Paper",
+			"description": "The original warm paper theme.",
+			"appearance": "light",
+			"chart": {
+				"series": [
+					"#2a78d6",
+					"#eb6834",
+					"#1baf7a",
+					"#eda100",
+					"#e87ba4",
+					"#008300"
+				],
+				"positive": "#0a7f0a",
+				"caution": "#b26b00"
+			},
+			"curated": false,
+			"palette": {
+				"surface": "#f7f5f0",
+				"heading": "#1d1f24",
+				"body": "#3a3d44",
+				"muted": "#7a7d85",
+				"accent": "#b4532a",
+				"rule": "#deddd8"
+			},
+			"fonts": {
+				"heading": {
+					"face": "Arial",
+					"cssFamily": "Arial, Helvetica, sans-serif",
+					"weights": [
+						400,
+						600,
+						700
+					]
+				},
+				"body": {
+					"face": "Arial",
+					"cssFamily": "Arial, Helvetica, sans-serif",
+					"weights": [
+						400,
+						600,
+						700
+					]
+				}
+			}
+		},
+		"ember": {
+			"id": "ember",
+			"name": "Ember",
+			"description": "The original copper on charcoal theme.",
+			"appearance": "dark",
+			"chart": {
+				"series": [
+					"#3987e5",
+					"#d95926",
+					"#199e70",
+					"#c98500",
+					"#d55181",
+					"#008300"
+				],
+				"positive": "#0ca30c",
+				"caution": "#fab219"
+			},
+			"curated": false,
+			"palette": {
+				"surface": "#231a17",
+				"heading": "#fbeee4",
+				"body": "#d2bcae",
+				"muted": "#807067",
+				"accent": "#ff9b6a",
+				"rule": "#3c312c"
+			},
+			"fonts": {
+				"heading": {
+					"face": "Arial",
+					"cssFamily": "Arial, Helvetica, sans-serif",
+					"weights": [
+						400,
+						600,
+						700
+					]
+				},
+				"body": {
+					"face": "Arial",
+					"cssFamily": "Arial, Helvetica, sans-serif",
+					"weights": [
+						400,
+						600,
+						700
+					]
+				}
+			}
+		},
+		"ocean": {
+			"id": "ocean",
+			"name": "Ocean",
+			"description": "Ink blue and sea glass for business proposals.",
+			"appearance": "dark",
+			"chart": {
+				"series": [
+					"#3987e5",
+					"#d95926",
+					"#199e70",
+					"#c98500",
+					"#d55181",
+					"#008300"
+				],
+				"positive": "#0ca30c",
+				"caution": "#fab219"
+			},
+			"curated": true,
+			"palette": {
+				"surface": "#102f3b",
+				"heading": "#effafb",
+				"body": "#c5dce1",
+				"muted": "#91b3bd",
+				"accent": "#70dfc3",
+				"rule": "#365864"
+			},
+			"fonts": {
+				"heading": {
+					"face": "Space Grotesk",
+					"cssFamily": "'Space Grotesk', 'Trebuchet MS', Arial, sans-serif",
+					"googleFamily": "Space Grotesk",
+					"weights": [
+						400,
+						500,
+						600,
+						700
+					]
+				},
+				"body": {
+					"face": "DM Sans",
+					"cssFamily": "'DM Sans', Arial, sans-serif",
+					"googleFamily": "DM Sans",
+					"weights": [
+						400,
+						500,
+						600,
+						700
+					]
+				}
+			}
+		},
+		"grove": {
+			"id": "grove",
+			"name": "Grove",
+			"description": "Pale sage with botanical serif headings.",
+			"appearance": "light",
+			"chart": {
+				"series": [
+					"#2a78d6",
+					"#eb6834",
+					"#1baf7a",
+					"#eda100",
+					"#e87ba4",
+					"#008300"
+				],
+				"positive": "#0a7f0a",
+				"caution": "#b26b00"
+			},
+			"curated": true,
+			"palette": {
+				"surface": "#edf3e8",
+				"heading": "#23392d",
+				"body": "#3b5143",
+				"muted": "#627565",
+				"accent": "#466e38",
+				"rule": "#c6d4be"
+			},
+			"fonts": {
+				"heading": {
+					"face": "Fraunces",
+					"cssFamily": "Fraunces, Georgia, serif",
+					"googleFamily": "Fraunces",
+					"weights": [
+						400,
+						500,
+						600,
+						700
+					]
+				},
+				"body": {
+					"face": "DM Sans",
+					"cssFamily": "'DM Sans', Arial, sans-serif",
+					"googleFamily": "DM Sans",
+					"weights": [
+						400,
+						500,
+						600,
+						700
+					]
+				}
+			}
+		},
+		"orchid": {
+			"id": "orchid",
+			"name": "Orchid",
+			"description": "Lavender and plum for creative portfolios.",
+			"appearance": "light",
+			"chart": {
+				"series": [
+					"#2a78d6",
+					"#eb6834",
+					"#1baf7a",
+					"#eda100",
+					"#e87ba4",
+					"#008300"
+				],
+				"positive": "#0a7f0a",
+				"caution": "#b26b00"
+			},
+			"curated": true,
+			"palette": {
+				"surface": "#f0eafa",
+				"heading": "#38234f",
+				"body": "#554167",
+				"muted": "#77628a",
+				"accent": "#843caf",
+				"rule": "#d6c7e7"
+			},
+			"fonts": {
+				"heading": {
+					"face": "Space Grotesk",
+					"cssFamily": "'Space Grotesk', 'Trebuchet MS', Arial, sans-serif",
+					"googleFamily": "Space Grotesk",
+					"weights": [
+						400,
+						500,
+						600,
+						700
+					]
+				},
+				"body": {
+					"face": "DM Sans",
+					"cssFamily": "'DM Sans', Arial, sans-serif",
+					"googleFamily": "DM Sans",
+					"weights": [
+						400,
+						500,
+						600,
+						700
+					]
+				}
+			}
+		},
+		"sand": {
+			"id": "sand",
+			"name": "Sand",
+			"description": "Stone, ochre and classic editorial type.",
+			"appearance": "light",
+			"chart": {
+				"series": [
+					"#2a78d6",
+					"#eb6834",
+					"#1baf7a",
+					"#eda100",
+					"#e87ba4",
+					"#008300"
+				],
+				"positive": "#0a7f0a",
+				"caution": "#b26b00"
+			},
+			"curated": true,
+			"palette": {
+				"surface": "#f4ead8",
+				"heading": "#42382b",
+				"body": "#5c5141",
+				"muted": "#7b6e5b",
+				"accent": "#926016",
+				"rule": "#d8c8ad"
+			},
+			"fonts": {
+				"heading": {
+					"face": "Georgia",
+					"cssFamily": "Georgia, 'Times New Roman', serif",
+					"weights": [
+						400,
+						600,
+						700
+					]
+				},
+				"body": {
+					"face": "DM Sans",
+					"cssFamily": "'DM Sans', Arial, sans-serif",
+					"googleFamily": "DM Sans",
+					"weights": [
+						400,
+						500,
+						600,
+						700
+					]
+				}
+			}
+		},
+		"cobalt": {
+			"id": "cobalt",
+			"name": "Cobalt",
+			"description": "Electric blue and lemon for product launches.",
+			"appearance": "dark",
+			"chart": {
+				"series": [
+					"#fd95dc",
+					"#db9152",
+					"#17eace",
+					"#5fbf49",
+					"#ddcc6b",
+					"#30aff8"
+				],
+				"positive": "#7ee08a",
+				"caution": "#ffd166"
+			},
+			"curated": true,
+			"palette": {
+				"surface": "#1739b5",
+				"heading": "#ffffff",
+				"body": "#e1e8ff",
+				"muted": "#b5c5ff",
+				"accent": "#f4f38a",
+				"rule": "#5874d0"
+			},
+			"fonts": {
+				"heading": {
+					"face": "Space Grotesk",
+					"cssFamily": "'Space Grotesk', 'Trebuchet MS', Arial, sans-serif",
+					"googleFamily": "Space Grotesk",
+					"weights": [
+						400,
+						500,
+						600,
+						700
+					]
+				},
+				"body": {
+					"face": "DM Sans",
+					"cssFamily": "'DM Sans', Arial, sans-serif",
+					"googleFamily": "DM Sans",
+					"weights": [
+						400,
+						500,
+						600,
+						700
+					]
+				}
+			}
+		},
+		"mono": {
+			"id": "mono",
+			"name": "Mono",
+			"description": "Graphite and cool gray with technical monospace headings.",
+			"appearance": "light",
+			"chart": {
+				"series": [
+					"#2a78d6",
+					"#eb6834",
+					"#1baf7a",
+					"#eda100",
+					"#e87ba4",
+					"#008300"
+				],
+				"positive": "#0a7f0a",
+				"caution": "#b26b00"
+			},
+			"curated": true,
+			"palette": {
+				"surface": "#eef0f2",
+				"heading": "#202a35",
+				"body": "#3e4b59",
+				"muted": "#677482",
+				"accent": "#245e8a",
+				"rule": "#c8cfd7"
+			},
+			"fonts": {
+				"heading": {
+					"face": "IBM Plex Mono",
+					"cssFamily": "'IBM Plex Mono', 'Courier New', monospace",
+					"googleFamily": "IBM Plex Mono",
+					"weights": [
+						400,
+						500,
+						600,
+						700
+					]
+				},
+				"body": {
+					"face": "Arial",
+					"cssFamily": "Arial, Helvetica, sans-serif",
+					"weights": [
+						400,
+						600,
+						700
+					]
+				}
+			}
+		}
+	},
+	"cover": {
+		"surface": "#000000",
+		"heading": "#ffffff",
+		"body": "#f2f2f2",
+		"muted": "#d0d0d0",
+		"accent": "#ffffff",
+		"rule": "#ffffff"
+	}
+}

@@ -12,11 +12,14 @@ path = "src/main.rs"
 
 [dependencies]
 axum.workspace = true
+base64 = "0.22"
+flate2 = "1"
 http-body-util.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 slidesage-cards.workspace = true
 tokio.workspace = true
+zip = { version = "4", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
 tower.workspace = true
