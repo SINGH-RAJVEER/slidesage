@@ -14,7 +14,7 @@ The prepared deployment puts the React frontend on Cloudflare Pages and the Go A
 | Read cache | Disabled for the first cutover; PostgreSQL remains authoritative |
 | Lifecycle | On demand: the API sleeps after five idle minutes, the worker exits after five minutes with an empty queue, graceful image replacement |
 | Maintenance | Generation worker runs recovery and cleanup on start and every 15 minutes while up; a six-hourly Cron starts it |
-| Backups and migrations | Neon point-in-time restore and explicit `infra/migrate.sh` through the direct host |
+| Backups and migrations | Neon point-in-time restore and [automated release migrations](CI_CD.md#schema-changes-and-rollback) through the direct endpoint |
 
 Both roles use `lite` instances (1/16 vCPU, 256 MiB, 2 GB disk). Measured peaks, converter included, were under 64 MiB of memory and 50 MB of disk on `standard-1`; recheck peak memory from `containersMetricsAdaptiveGroups` after real generations and raise only a role that approaches the limit. Containers are billed resources and their disks are ephemeral. See [Cloudflare limits](https://developers.cloudflare.com/containers/platform/limits/) and [lifecycle](https://developers.cloudflare.com/containers/concepts/architecture/).
 
