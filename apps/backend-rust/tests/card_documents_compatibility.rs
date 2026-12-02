@@ -20,6 +20,9 @@ fn app(
 	router_with_database(
 		Security::new("https://slidesage.app"),
 		ApiState {
+			converter: None,
+			payments: None,
+		stock: None,
 			objects: None,
 			database,
 			auth: RequestAuth::new(SECRET, "slidesage_token"),

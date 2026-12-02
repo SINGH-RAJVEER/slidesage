@@ -39,6 +39,9 @@ async fn sign_in_options_reports_password_shape_and_handles_request_failures() {
 	let app = router_with_database(
 		Security::new(""),
 		ApiState {
+			converter: None,
+			payments: None,
+		stock: None,
 			objects: None,
 			cache: None,
 			database: database.clone(),

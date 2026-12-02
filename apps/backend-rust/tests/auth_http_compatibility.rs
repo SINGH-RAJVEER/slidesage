@@ -33,6 +33,9 @@ async fn auth_reads_and_sign_out_preserve_closed_database_and_cookie_behavior() 
 		let app = router_with_database(
 			Security::new("https://slidesage.app"),
 			ApiState {
+				converter: None,
+				payments: None,
+		stock: None,
 				objects: None,
 				cache: None,
 				database: database.clone(),

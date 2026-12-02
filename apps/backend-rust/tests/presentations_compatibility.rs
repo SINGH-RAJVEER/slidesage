@@ -21,6 +21,9 @@ async fn presentation_routes_preserve_auth_validation_and_closed_database_errors
 	let app = router_with_database(
 		Security::new("https://slidesage.app"),
 		ApiState {
+			converter: None,
+			payments: None,
+		stock: None,
 			objects: None,
 			cache: None,
 			database,

@@ -11,6 +11,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { startPhotoFixture } from "./photos_fixture";
 
 const args = process.argv.slice(2);
 if (args.includes("--help")) {
@@ -85,6 +86,7 @@ if (!postgresPort || !cachePort || !apiPort || !securePort || !converterPort || 
 	throw new Error("Missing allocated port");
 const databaseURL = `postgresql://slidesage@127.0.0.1:${postgresPort}/rust_compat?sslmode=disable`;
 const authSecret = `rust-compat-${crypto.randomUUID()}-${crypto.randomUUID()}`;
+const photos = startPhotoFixture();
 const env = {
 	...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("PG"))),
 	NODE_ENV: "development",
@@ -120,7 +122,13 @@ const env = {
 	API_UNDER_TEST_URL: `http://127.0.0.1:${apiPort}`,
 	API_WITHOUT_STORAGE_UNDER_TEST_URL: `http://127.0.0.1:${noStoragePort}`,
 	CONVERTER_UNDER_TEST_URL: `http://127.0.0.1:${converterPort}`,
+	CARD_CONVERTER_URL: `http://127.0.0.1:${converterPort}`,
 	RUST_AUTH_COMPAT_BIN: join(targetRoot, "debug/examples/auth_compat"),
+	RUST_AI_COMPAT_BIN: join(targetRoot, "debug/examples/ai_compat_api"),
+	RUST_PAYMENTS_COMPAT_BIN: join(targetRoot, "debug/examples/payments_compat_api"),
+	UNSPLASH_ACCESS_KEY: "rust-photo-fixture",
+	UNSPLASH_API_BASE: photos.url.origin,
+	TEST_UNSPLASH_API_BASE: photos.url.origin,
 };
 
 async function run(
@@ -214,6 +222,7 @@ function signalGroup(pid: number, signal: NodeJS.Signals | 0): boolean {
 }
 
 async function cleanupServices(): Promise<void> {
+	photos.stop(true);
 	for (const pid of groups) signalGroup(pid, "SIGTERM");
 	const deadline = Date.now() + 3000;
 	while ([...groups].some((pid) => signalGroup(pid, 0)) && Date.now() < deadline)
@@ -373,6 +382,10 @@ try {
 		"--bins",
 		"--example",
 		"auth_compat",
+		"--example",
+		"ai_compat_api",
+		"--example",
+		"payments_compat_api",
 	]);
 	if (valkey.process.exitCode !== null) throw new Error(`Test Valkey exited; log: ${valkey.log}`);
 	const api = start("rust-api", [join(targetRoot, "debug/api")], {
@@ -413,6 +426,7 @@ try {
 		"./internal/presentation",
 		"./internal/carddocument",
 		"./internal/integrations/billing",
+		"./internal/integrations/ai",
 		"./internal/feedback",
 		"./internal/middleware",
 		"./cmd/api",

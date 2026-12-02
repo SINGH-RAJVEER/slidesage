@@ -22,6 +22,9 @@ async fn balance_database_failure_keeps_authentication_and_billing_error_format(
 	let app = router_with_database(
 		Security::new("https://slidesage.app"),
 		ApiState {
+			converter: None,
+			payments: None,
+		stock: None,
 			objects: None,
 			cache: None,
 			database,

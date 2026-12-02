@@ -32,6 +32,9 @@ async fn feedback_preserves_validation_authentication_and_postgres_effects() {
 	let app = router_with_database(
 		Security::new("https://slidesage.app"),
 		ApiState {
+			converter: None,
+			payments: None,
+		stock: None,
 			objects: None,
 			cache: None,
 			database: database.clone(),
