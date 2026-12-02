@@ -1,0 +1,222 @@
+<p class="meta">Last updated 2 December 2026</p>
+
+<p class="lead">
+	This policy explains what SlideSage collects when you use slidesage.app, why it's needed, which
+	other services process it, and what you can do about it.
+</p>
+
+<h2>What SlideSage collects</h2>
+
+<h3>Your account</h3>
+
+<p>
+	Your email address, name, and a password hash if you set a password. Passwords themselves are
+	never stored. If you sign in with Google or GitHub, SlideSage receives your email address and
+	basic profile from that provider. If you upload a profile picture, it is stored and served at a
+	public URL.
+</p>
+
+<h3>Your presentations</h3>
+
+<p>
+	The prompts you write, the outline and settings you choose, the sources you approve, the
+	generated decks with every saved revision, images you upload, and any share links you create.
+	This content is private to your account unless you create a share link. Anyone with a share link
+	can view that deck until you revoke the link.
+</p>
+
+<h3>Points and payments</h3>
+
+<p>
+	Your points balance and a ledger of point changes: purchases, generation charges, refunds and
+	rewards. Payments are handled by Razorpay. SlideSage records the order and payment identifiers
+	Razorpay returns, but never receives or stores your card or bank details.
+</p>
+
+<h3>Feedback</h3>
+
+<p>Messages you send through the feedback form, linked to your account.</p>
+
+<h3>API keys you connect</h3>
+
+<p>
+	If you connect your own OpenAI, Google Gemini or Anthropic key, SlideSage stores it encrypted
+	with AES-256-GCM and uses it only to run your own generation requests. You can disconnect it in
+	settings at any time.
+</p>
+
+<h3>Technical data</h3>
+
+<p>
+	Like most web services, SlideSage's servers process IP addresses and request details to deliver
+	pages, enforce rate limits and keep the service secure. Operational logs, traces and metrics are
+	sent to Datadog to diagnose errors and performance problems.
+</p>
+
+<h2>Cookies and browser storage</h2>
+
+<p>
+	SlideSage sets one cookie of its own, <code>slidesage_token</code>, which keeps you signed in.
+	It is HTTP-only, so page scripts can't read it, and it expires after seven days at most. The app
+	also keeps a few preferences in your browser's local storage, such as unsent drafts and whether
+	this browser has signed in before. That data stays on your device.
+</p>
+
+<h2>Advertising</h2>
+
+<p>
+	Accounts with a low points balance see display ads from Google AdSense in the template
+	marketplace. Signed-in users can also choose to watch a rewarded video ad, served through Google
+	Ad Manager, in return for points.
+</p>
+
+<ul>
+	<li>
+		Third-party vendors, including Google, use cookies to serve ads based on a user's prior
+		visits to this website or other websites.
+	</li>
+	<li>
+		Google's use of advertising cookies enables it and its partners to serve ads to users based
+		on their visit to this site and other sites on the internet.
+	</li>
+	<li>
+		You can opt out of personalised advertising by visiting
+		<a href="https://adssettings.google.com">Google's Ads Settings</a>. You can also opt out of
+		some third-party vendors' use of cookies for personalised advertising at
+		<a href="https://www.aboutads.info/choices/">www.aboutads.info</a>.
+	</li>
+	<li>
+		Google explains how it uses information from sites that use its services at
+		<a href="https://policies.google.com/technologies/partner-sites"
+			>How Google uses information from sites or apps that use our services</a
+		>.
+	</li>
+</ul>
+
+<p>
+	Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for consent
+	before personalised ads are shown. Ad scripts load only for accounts eligible to see ads, so
+	signed-out visitors and accounts at or above the ad-free balance never load them.
+</p>
+
+<h2>Services that process your data</h2>
+
+<p>SlideSage uses these services to run. Each receives only what it needs for its part.</p>
+
+<div class="table-scroll">
+	<table>
+		<thead>
+			<tr>
+				<th>Service</th>
+				<th>What for</th>
+				<th>What it receives</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>Cloudflare</td>
+				<td>Hosting, the API, file storage</td>
+				<td>All requests, stored images</td>
+			</tr>
+			<tr>
+				<td>Neon</td>
+				<td>Database</td>
+				<td>Account, presentation and billing records</td>
+			</tr>
+			<tr>
+				<td>OpenRouter</td>
+				<td>Default AI generation</td>
+				<td>Prompts, outlines, approved sources</td>
+			</tr>
+			<tr>
+				<td>OpenAI, Google, Anthropic</td>
+				<td>AI generation with your own key</td>
+				<td>The same, only if you connect a key</td>
+			</tr>
+			<tr>
+				<td>Exa</td>
+				<td>Web research</td>
+				<td>Your topic, when Web Research is on</td>
+			</tr>
+			<tr>
+				<td>Unsplash</td>
+				<td>Stock photos</td>
+				<td>Photo searches; your browser loads photos from Unsplash</td>
+			</tr>
+			<tr>
+				<td>Resend</td>
+				<td>Sign-in and verification email</td>
+				<td>Your email address and one-time codes</td>
+			</tr>
+			<tr>
+				<td>Razorpay</td>
+				<td>Payments</td>
+				<td>Payment details you enter at checkout</td>
+			</tr>
+			<tr>
+				<td>Google, GitHub</td>
+				<td>Optional sign-in</td>
+				<td>Only if you choose that sign-in method</td>
+			</tr>
+			<tr>
+				<td>Google AdSense, Ad Manager</td>
+				<td>Advertising</td>
+				<td>See the advertising section above</td>
+			</tr>
+			<tr>
+				<td>Google Fonts</td>
+				<td>Typefaces</td>
+				<td>Your IP address when fonts load</td>
+			</tr>
+			<tr>
+				<td>Datadog</td>
+				<td>Error and performance monitoring</td>
+				<td>Operational logs and traces</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+
+<p>
+	AI providers receive your prompt and related content to produce the deck. Their own policies
+	govern how they handle it. Don't put information in a prompt that you aren't allowed to share
+	with them.
+</p>
+
+<h2>How long data is kept</h2>
+
+<ul>
+	<li>Accounts that never verify their email are deleted after 24 hours.</li>
+	<li>One-time sign-in codes expire after 15 minutes.</li>
+	<li>Presentations are kept until you delete them or your account is deleted.</li>
+	<li>
+		Point and payment records are kept as long as the account exists, and longer where the law
+		requires financial records to be retained.
+	</li>
+</ul>
+
+<h2>Your choices</h2>
+
+<ul>
+	<li>Change your name, email address and password in your profile.</li>
+	<li>Delete any presentation, and revoke any share link, from the app.</li>
+	<li>Hide the rewarded ad offer in settings.</li>
+	<li>
+		Ask for a copy of your data, a correction, or deletion of your account through the
+		<a href="/feedback">feedback form</a> while signed in. The
+		<a href="/contact">contact page</a> lists other ways to reach us.
+	</li>
+</ul>
+
+<p>
+	Depending on where you live, you may have further rights under laws such as the GDPR or India's
+	Digital Personal Data Protection Act. Those requests go through the same channels.
+</p>
+
+<h2>Children</h2>
+
+<p>SlideSage isn't directed at children under 13, and doesn't knowingly collect their data.</p>
+
+<h2>Changes</h2>
+
+<p>When this policy changes, the date at the top changes with it.</p>

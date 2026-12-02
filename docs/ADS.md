@@ -45,6 +45,6 @@
 
 ## Before turning ads on
 
-- Every ad page requires sign-in. Add crawler login in AdSense so Google can see the pages it targets.
-- Serve a Google-certified consent message to EEA, UK, and Swiss readers. AdSense Privacy & Messaging provides one without code changes.
-- Publish a privacy policy that covers ad cookies before enabling the publisher ID.
+- The marketplace requires sign-in. Add crawler login in AdSense so Google can see it.
+- Serve a Google-certified consent message to EEA, UK, and Swiss readers. AdSense Privacy & Messaging provides one without code changes. The privacy policy states that these readers are asked for consent, so it must be on before ads run.
+- The privacy policy at `/privacy` covers ad cookies and links Google's ad settings and partner-sites pages. See [Public pages](PUBLIC_PAGES.md).
