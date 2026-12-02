@@ -59,8 +59,12 @@ Run from the repository root inside `devenv shell`:
 | `just test-api` | Run Go tests |
 | `just test-web` | Run web tests |
 | `just test-ui` | Run shared UI tests |
-| `just lint` | Run Go vet and check formatting with `bun fmt` |
+| `bun check` | Type-check all five TypeScript workspaces |
+| `bun fmt` | Format the TypeScript workspaces |
+| `just lint` | Run Go vet, the Bun canary linter, and the formatting check |
 | `just format` | Format repository |
+
+The built-in linter comes from the canary pinned in the `lint:ts` script. Bun 1.4.5 handles the rest of the toolchain.
 
 ## Project structure
 

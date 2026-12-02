@@ -28,9 +28,9 @@ The original migration plan placed the frontend on Pages, API and generation wor
 ```bash
 bun install --frozen-lockfile
 just binaries
-bun run type-check
+bun check
 bun run --cwd apps/edge test
-bun run --cwd apps/edge check
+bun run --cwd apps/edge deploy:check
 ```
 
 Before changing the VPS Compose configuration, capture the running API's effective environment into a protected file on the server:
