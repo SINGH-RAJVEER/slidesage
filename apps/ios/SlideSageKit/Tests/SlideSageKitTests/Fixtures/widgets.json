@@ -1,0 +1,62 @@
+{
+	"schemaVersion": 3,
+	"title": "Quarterly numbers",
+	"theme": "cobalt",
+	"cardOrder": ["c_chart", "c_dash", "c_future"],
+	"cards": {
+		"c_chart": {
+			"id": "c_chart",
+			"takeaway": "Revenue grew every quarter",
+			"role": "evidence",
+			"layout": "chart",
+			"nodes": [
+				{ "id": "n_h", "type": "heading", "text": [{ "text": "Revenue " }, { "text": "doubled", "bold": true }] },
+				{
+					"id": "n_chart",
+					"type": "chart",
+					"kind": "stacked-column",
+					"size": "full",
+					"categories": ["Q1", "Q2"],
+					"series": [
+						{ "id": "s_a", "name": "Online", "values": [1.5, 2] },
+						{ "id": "s_b", "name": "Retail", "values": [3, 4] }
+					],
+					"prefix": "$",
+					"suffix": "M",
+					"caption": "Company filings"
+				}
+			],
+			"sourceIds": ["src_1"],
+			"notes": "Mention the retail dip."
+		},
+		"c_dash": {
+			"id": "c_dash",
+			"takeaway": "Targets are on track",
+			"role": "insight",
+			"layout": "dashboard",
+			"nodes": [
+				{ "id": "n_p", "type": "progress", "size": "medium", "items": [{ "id": "m_1", "label": "Hiring", "value": 80 }] },
+				{
+					"id": "n_t",
+					"type": "table",
+					"size": "medium",
+					"columns": ["Team", "Lead"],
+					"rows": [{ "id": "r_1", "cells": ["Sales", ""] }]
+				},
+				{ "id": "n_c", "type": "callout", "size": "small", "tone": "caution", "text": [{ "text": "Watch churn", "italic": true }] }
+			],
+			"sourceIds": []
+		},
+		"c_future": {
+			"id": "c_future",
+			"takeaway": "A layout from a newer server",
+			"role": "closing",
+			"layout": "timeline",
+			"nodes": [
+				{ "id": "n_x", "type": "timeline", "events": [] },
+				{ "id": "n_q", "type": "quote", "text": [{ "text": "Onward" }] }
+			],
+			"sourceIds": []
+		}
+	}
+}
