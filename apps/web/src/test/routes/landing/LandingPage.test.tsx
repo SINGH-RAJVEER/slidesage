@@ -28,7 +28,7 @@ mock.module("@slidesage/ui", () => ({
 }));
 
 describe("LandingPage", () => {
-	it("renders only the ring hero, with no header or copy sections", async () => {
+	it("renders the ring hero and site links, with no header or copy sections", async () => {
 		const { default: LandingPage } = await import("../../../routes/landing/LandingPage");
 
 		const { getByRole, queryByRole, container } = render(
@@ -39,15 +39,19 @@ describe("LandingPage", () => {
 
 		expect(getByRole("img", { name: RING_LABEL })).toBeInTheDocument();
 		expect(queryByRole("banner")).not.toBeInTheDocument();
-		expect(queryByRole("contentinfo")).not.toBeInTheDocument();
+		/* the footer only links the public information pages */
+		expect(getByRole("contentinfo")).toBeInTheDocument();
+		expect(getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
+		expect(getByRole("link", { name: "Guides" })).toHaveAttribute("href", "/guides");
 		/* the sphere is the page's single call to action */
 		expect(getByRole("link", { name: "SlideSage — sign up" })).toHaveAttribute(
 			"href",
 			"/sign-up",
 		);
-		/* the plates carry cards, which are pictures here rather than copy */
+		/* the plates carry cards, which are pictures here rather than copy, and
+		   the footer sits below the first screen */
 		const copy = Array.from(container.querySelectorAll("h1, h2, p")).filter(
-			(element) => !element.closest("[data-plate-index]"),
+			(element) => !element.closest("[data-plate-index], footer"),
 		);
 		expect(copy).toHaveLength(0);
 	});

@@ -59,7 +59,7 @@ export async function storage(
 	return new Response(null, { status: 204 });
 }
 
-async function authorized(request: Request, token: string): Promise<boolean> {
+export async function authorized(request: Request, token: string): Promise<boolean> {
 	// Compare fixed-length digests instead of returning after the first mismatch.
 	const encode = new TextEncoder();
 	const [actual, expected] = await Promise.all([

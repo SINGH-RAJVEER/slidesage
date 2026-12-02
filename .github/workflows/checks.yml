@@ -84,7 +84,7 @@
 				{
 					"uses": "oven-sh/setup-bun@v2",
 					"with": {
-						"bun-version": "1.4.4"
+						"bun-version-file": "package.json"
 					}
 				},
 				{
@@ -92,11 +92,15 @@
 				},
 				{
 					"if": "steps.scope.outputs.web == 'true'",
-					"run": "bun run type-check\n"
+					"run": "bun check\n"
 				},
 				{
 					"if": "steps.scope.outputs.web == 'true'",
-					"run": "bun run format:check\n"
+					"run": "bun run lint:ts\n"
+				},
+				{
+					"if": "steps.scope.outputs.web == 'true'",
+					"run": "bun fmt --check\n"
 				},
 				{
 					"if": "steps.scope.outputs.web == 'true'",
@@ -186,7 +190,7 @@
 				{
 					"uses": "oven-sh/setup-bun@v2",
 					"with": {
-						"bun-version": "1.4.4"
+						"bun-version-file": "package.json"
 					}
 				},
 				{
@@ -207,7 +211,7 @@
 						"GOOS": "linux",
 						"GOARCH": "amd64"
 					},
-					"run": "set -euo pipefail\nbun install --frozen-lockfile\nmkdir -p dist\nfor component in api worker converter container; do\n\tgo -C apps/api build -mod=readonly -trimpath -buildvcs=false -o \"$GITHUB_WORKSPACE/dist/$component\" \"./cmd/$component\"\ndone\nbun run --cwd apps/edge check\n"
+					"run": "set -euo pipefail\nbun install --frozen-lockfile\nmkdir -p dist\nfor component in api worker converter container; do\n\tgo -C apps/api build -mod=readonly -trimpath -buildvcs=false -o \"$GITHUB_WORKSPACE/dist/$component\" \"./cmd/$component\"\ndone\nbun run --cwd apps/edge deploy:check\n"
 				}
 			]
 		}

@@ -1,6 +1,7 @@
 import { AD_FREE_POINTS } from "@slidesage/types";
 
-export const AD_PLACEMENTS = ["generate", "presentations", "marketplace", "anchor"] as const;
+/** Ads run only beside browsable content, never on tool screens or next to navigation. */
+export const AD_PLACEMENTS = ["marketplace"] as const;
 export type AdPlacement = (typeof AD_PLACEMENTS)[number];
 
 export interface AdsConfig {
@@ -10,10 +11,7 @@ export interface AdsConfig {
 
 export interface AdsEnv {
 	VITE_ADSENSE_CLIENT_ID?: string;
-	VITE_ADSENSE_SLOT_GENERATE?: string;
-	VITE_ADSENSE_SLOT_PRESENTATIONS?: string;
 	VITE_ADSENSE_SLOT_MARKETPLACE?: string;
-	VITE_ADSENSE_SLOT_ANCHOR?: string;
 }
 
 const ADSENSE_SCRIPT_URL = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";
@@ -26,10 +24,7 @@ const readAdsEnv = (): AdsEnv => {
 			const env = import.meta.env;
 			return {
 				VITE_ADSENSE_CLIENT_ID: env["VITE_ADSENSE_CLIENT_ID"],
-				VITE_ADSENSE_SLOT_GENERATE: env["VITE_ADSENSE_SLOT_GENERATE"],
-				VITE_ADSENSE_SLOT_PRESENTATIONS: env["VITE_ADSENSE_SLOT_PRESENTATIONS"],
 				VITE_ADSENSE_SLOT_MARKETPLACE: env["VITE_ADSENSE_SLOT_MARKETPLACE"],
-				VITE_ADSENSE_SLOT_ANCHOR: env["VITE_ADSENSE_SLOT_ANCHOR"],
 			};
 		}
 	} catch {}
@@ -38,10 +33,7 @@ const readAdsEnv = (): AdsEnv => {
 			const env = process.env;
 			return {
 				VITE_ADSENSE_CLIENT_ID: env["VITE_ADSENSE_CLIENT_ID"],
-				VITE_ADSENSE_SLOT_GENERATE: env["VITE_ADSENSE_SLOT_GENERATE"],
-				VITE_ADSENSE_SLOT_PRESENTATIONS: env["VITE_ADSENSE_SLOT_PRESENTATIONS"],
 				VITE_ADSENSE_SLOT_MARKETPLACE: env["VITE_ADSENSE_SLOT_MARKETPLACE"],
-				VITE_ADSENSE_SLOT_ANCHOR: env["VITE_ADSENSE_SLOT_ANCHOR"],
 			};
 		}
 	} catch {}
@@ -58,10 +50,7 @@ export function readAdsConfig(env: AdsEnv = readAdsEnv()): AdsConfig | null {
 	if (!CLIENT_ID_PATTERN.test(clientId)) return null;
 
 	const units: Record<AdPlacement, string | undefined> = {
-		generate: env.VITE_ADSENSE_SLOT_GENERATE,
-		presentations: env.VITE_ADSENSE_SLOT_PRESENTATIONS,
 		marketplace: env.VITE_ADSENSE_SLOT_MARKETPLACE,
-		anchor: env.VITE_ADSENSE_SLOT_ANCHOR,
 	};
 	const slots: AdsConfig["slots"] = {};
 	for (const placement of AD_PLACEMENTS) {

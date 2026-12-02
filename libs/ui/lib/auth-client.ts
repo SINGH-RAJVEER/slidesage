@@ -1,3 +1,10 @@
+import {
+	browserSupportsWebAuthn,
+	type PublicKeyCredentialCreationOptionsJSON,
+	type PublicKeyCredentialRequestOptionsJSON,
+	startAuthentication,
+	startRegistration,
+} from "@simplewebauthn/browser";
 import { API_URL } from "./api";
 
 export interface AuthUser {
@@ -180,3 +187,66 @@ export const auth = {
 		return post<SocialSignInResult>("/auth/sign-in/social", { provider, callbackURL });
 	},
 };
+
+export interface Passkey {
+	id: string;
+	name: string;
+	createdAt: string;
+	lastUsedAt: string | null;
+}
+
+export interface PasskeyList {
+	passkeys: Passkey[];
+	available: boolean;
+}
+
+interface PasskeyChallenge<T> {
+	challengeId: string;
+	options: T;
+}
+
+export function passkeysSupported(): boolean {
+	return browserSupportsWebAuthn();
+}
+
+export const passkeys = {
+	/** Runs a discoverable sign-in: the browser offers every passkey it holds for this site. */
+	async signIn(input: { rememberMe: boolean }): Promise<EmailOtpSignInResult> {
+		const { challengeId, options } = await post<
+			PasskeyChallenge<PublicKeyCredentialRequestOptionsJSON>
+		>("/auth/sign-in/passkey/options");
+		const credential = await startAuthentication({ optionsJSON: options });
+		return post<EmailOtpSignInResult>("/auth/sign-in/passkey", {
+			challengeId,
+			credential,
+			rememberMe: input.rememberMe,
+		});
+	},
+
+	list(): Promise<PasskeyList> {
+		return request<PasskeyList>("/profile/passkeys", { method: "GET" });
+	},
+
+	async register(input: { name: string }): Promise<{ passkey: Passkey }> {
+		const { challengeId, options } = await post<
+			PasskeyChallenge<PublicKeyCredentialCreationOptionsJSON>
+		>("/profile/passkeys/options");
+		const credential = await startRegistration({ optionsJSON: options });
+		return post<{ passkey: Passkey }>("/profile/passkeys", {
+			challengeId,
+			name: input.name,
+			credential,
+		});
+	},
+
+	remove(id: string): Promise<SuccessResult> {
+		return request<SuccessResult>(`/profile/passkeys/${encodeURIComponent(id)}`, {
+			method: "DELETE",
+		});
+	},
+};
+
+/** True when the person dismissed or cancelled the browser's passkey prompt. */
+export function isPasskeyCancellation(value: unknown): boolean {
+	return value instanceof Error && value.name === "NotAllowedError";
+}

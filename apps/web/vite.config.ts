@@ -1,6 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, type Plugin } from "vite";
+import { contentPages } from "./content/plugin.ts";
 
 /** Google's certification authority ID for AdSense sellers. */
 const GOOGLE_SELLER_AUTHORITY = "f08c47fec0942fa0";
@@ -26,7 +27,12 @@ export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), "VITE_ADSENSE_");
 
 	return {
-		plugins: [react(), tailwindcss(), adsTxt(env["VITE_ADSENSE_CLIENT_ID"])],
+		plugins: [
+			react(),
+			tailwindcss(),
+			adsTxt(env["VITE_ADSENSE_CLIENT_ID"]),
+			contentPages(import.meta.dirname),
+		],
 		server: {
 			host: "0.0.0.0",
 			port: 5173,

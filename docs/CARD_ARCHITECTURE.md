@@ -88,5 +88,5 @@ Remaining work:
 - The editor's Templates dialog lists installed templates. Apply theme changes colors and fonts; Replace all slides registers curated photos through `POST /presentations/{id}/templates/{templateId}` before replacement.
 - Theme changes and replacements use autosave and undo. Failed replacement leaves the current document intact.
 - The API reads curated templates from the private converter's `/v1/templates`, never client-supplied asset URLs.
-- Browser photos are attributed Unsplash hotlinks; PPTX embeds them. Browser availability depends on photos and Google Fonts; PowerPoint may substitute unavailable fonts.
+- Browser photos are attributed Unsplash hotlinks; PPTX embeds them. Slide theme fonts are bundled as self-hosted assets with the slide renderer. PowerPoint may substitute unavailable fonts.
 - The landing ring draws from the same catalog. See [Landing page](LANDING_PAGE.md).

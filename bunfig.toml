@@ -1,3 +1,8 @@
+[lint.rules]
+"no-control-regex" = "error"
+"jsx-a11y/click-events-have-key-events" = "error"
+"jsx-a11y/interactive-supports-focus" = "error"
+
 [fmt]
 useTabs = true
 # Width a tab counts for when wrapping lines; indentation stays tabs.

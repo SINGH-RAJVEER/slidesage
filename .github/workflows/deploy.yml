@@ -5,7 +5,7 @@
 		"workflow_dispatch": {
 			"inputs": {
 				"database_prepared": {
-					"description": "Neon schema and application secrets are ready for this release",
+					"description": "Neon and application secrets are configured for this release",
 					"type": "boolean",
 					"required": true,
 					"default": false
@@ -25,12 +25,18 @@
 				{ "uses": "actions/checkout@v4" },
 				{ "uses": "actions/setup-go@v5", "with": { "go-version-file": "apps/api/go.mod", "cache-dependency-path": "apps/api/go.sum" } },
 				{ "uses": "actions/setup-node@v4", "with": { "node-version": "24" } },
-				{ "uses": "oven-sh/setup-bun@v2", "with": { "bun-version": "1.4.4" } },
+				{ "uses": "oven-sh/setup-bun@v2", "with": { "bun-version-file": "package.json" } },
 				{ "run": "bun install --frozen-lockfile" },
 				{
 					"name": "Compile the Container runtime",
 					"env": { "CGO_ENABLED": "0", "GOOS": "linux", "GOARCH": "amd64" },
 					"run": "set -euo pipefail\nmkdir -p dist\nfor component in api worker converter container; do\n\tgo -C apps/api build -mod=readonly -trimpath -buildvcs=false -ldflags='-s -w' -o \"$GITHUB_WORKSPACE/dist/$component\" \"./cmd/$component\"\ndone\n"
+				},
+				{
+					"name": "Apply Neon database migrations",
+					"working-directory": "apps/api",
+					"env": { "DATABASE_URL": "${{ secrets.NEON_DIRECT_DATABASE_URL }}", "CGO_ENABLED": "0" },
+					"run": "go run -mod=readonly ./cmd/migrate"
 				},
 				{
 					"name": "Deploy the Worker and Container images",
