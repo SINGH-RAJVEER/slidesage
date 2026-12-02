@@ -8,35 +8,47 @@
 	"routes": [{ "pattern": "api.slidesage.app", "custom_domain": true }],
 	"observability": { "enabled": true },
 	"version_metadata": { "binding": "VERSION" },
-	"triggers": { "crons": ["* * * * *"] },
+	"triggers": { "crons": ["*/5 * * * *", "0 */6 * * *"] },
 	"vars": {
-		"OBJECT_STORAGE_URL": "https://api.slidesage.app/__storage"
+		"OBJECT_STORAGE_URL": "https://api.slidesage.app/__storage",
+		"OTEL_EXPORTER_OTLP_ENDPOINT": "https://otlp.us5.datadoghq.com",
+		"EMAIL_GATEWAY_URL": "https://api.slidesage.app/__email",
+		"EMAIL_FROM_ADDRESS": "noreply@slidesage.app",
+		"EMAIL_FROM_NAME": "Slide Sage",
 	},
+	// Keep in sync with EMAIL_FROM_ADDRESS. The domain must be onboarded to Email Service.
+	"send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["noreply@slidesage.app"] }],
 	"containers": [
 		{
 			"class_name": "ApiContainer",
 			"scheduling_policy": "durable_object",
 			"images": {
-				"base": { "dockerfile": "../../infra/cloudflare/Dockerfile", "build_context": "../.." }
-			}
+				"base": {
+					"dockerfile": "../../infra/cloudflare/Dockerfile",
+					"build_context": "../..",
+				},
+			},
 		},
 		{
 			"class_name": "GenerationContainer",
 			"scheduling_policy": "durable_object",
 			"images": {
-				"base": { "dockerfile": "../../infra/cloudflare/Dockerfile", "build_context": "../.." }
-			}
-		}
+				"base": {
+					"dockerfile": "../../infra/cloudflare/Dockerfile",
+					"build_context": "../..",
+				},
+			},
+		},
 	],
 	"durable_objects": {
 		"bindings": [
 			{ "name": "API", "class_name": "ApiContainer" },
-			{ "name": "GENERATION", "class_name": "GenerationContainer" }
-		]
+			{ "name": "GENERATION", "class_name": "GenerationContainer" },
+		],
 	},
 	"exports": {
 		"ApiContainer": { "type": "durable-object", "storage": "sqlite" },
-		"GenerationContainer": { "type": "durable-object", "storage": "sqlite" }
+		"GenerationContainer": { "type": "durable-object", "storage": "sqlite" },
 	},
-	"r2_buckets": [{ "binding": "OBJECTS", "bucket_name": "slidesage-objects" }]
+	"r2_buckets": [{ "binding": "OBJECTS", "bucket_name": "slidesage-objects" }],
 }

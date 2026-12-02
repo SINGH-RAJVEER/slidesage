@@ -22,11 +22,15 @@ const signIn = mock(async () => {
 const sendVerificationOtp = mock(async () => ({ success: true }));
 const sendSignInOtp = mock(async () => ({ success: true }));
 const signInOptions = mock(async () => ({ hasPassword: true }));
+const signInWithPasskey = mock(async () => ({}));
+const passkeysSupported = mock(() => false);
+const refreshSession = mock(async () => {});
+const signedIn = mock(() => false);
 
 mock.module("@slidesage/ui/context/AuthContext", () => ({
 	useAuth: () => ({
-		isSignedIn: false,
-		refreshSession: mock(),
+		isSignedIn: signedIn(),
+		refreshSession,
 		user: null,
 	}),
 }));
@@ -39,6 +43,10 @@ mock.module("@slidesage/ui/lib/auth-client", () => ({
 		sendSignInOtp,
 		signInOptions,
 	},
+	passkeys: { signIn: signInWithPasskey },
+	passkeysSupported,
+	isPasskeyCancellation: (value: unknown) =>
+		value instanceof Error && value.name === "NotAllowedError",
 }));
 
 function DestinationProbe() {
@@ -141,4 +149,39 @@ it("preserves redirect_url when switching to sign up", async () => {
 	expect(view.getByRole("link", { name: "Sign up" }).getAttribute("href")).toBe(
 		"/sign-up?redirect_url=%2Fgenerate",
 	);
+});
+
+it("signs in with a passkey without an email and returns to the requested page", async () => {
+	passkeysSupported.mockReturnValueOnce(true);
+	const { default: SignInPage } = await import("../../../routes/auth/SignInPage");
+	const view = render(
+		<MemoryRouter initialEntries={["/sign-in?redirect_url=%2Fgenerate"]}>
+			<Routes>
+				<Route path="/sign-in" element={<SignInPage />} />
+				<Route path="/generate" element={<DestinationProbe />} />
+			</Routes>
+		</MemoryRouter>,
+	);
+
+	fireEvent.click(view.getByLabelText("Remember me"));
+	fireEvent.click(view.getByRole("button", { name: "Sign in with a passkey" }));
+
+	expect(await view.findByText("/generate|null")).toBeInTheDocument();
+	expect(signInWithPasskey).toHaveBeenCalledWith({ rememberMe: false });
+	expect(refreshSession).toHaveBeenCalledWith({ force: true });
+});
+
+it("honors the requested page when the session is already signed in", async () => {
+	signedIn.mockReturnValueOnce(true);
+	const { default: SignInPage } = await import("../../../routes/auth/SignInPage");
+	const view = render(
+		<MemoryRouter initialEntries={["/sign-in?redirect_url=%2Fprofile"]}>
+			<Routes>
+				<Route path="/sign-in" element={<SignInPage />} />
+				<Route path="/profile" element={<DestinationProbe />} />
+			</Routes>
+		</MemoryRouter>,
+	);
+
+	expect(await view.findByText("/profile|null")).toBeInTheDocument();
 });

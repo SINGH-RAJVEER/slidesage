@@ -13,7 +13,7 @@ just dev
 ```
 
 - Set `AUTH_SECRET` and `OPEN_ROUTER_API_KEY` in `.env`.
-- Add credentials for the services you use: Unsplash photos, Exa research, Resend email, OAuth, and Razorpay payments. See [Environment variables](ENVIRONMENT_VARIABLES.md).
+- Add credentials for the services you use: Unsplash photos, Exa research, Resend email (production uses Cloudflare Email Service), OAuth, and Razorpay payments. See [Environment variables](ENVIRONMENT_VARIABLES.md).
 - Without an Unsplash key, generation uses text-only layouts and stock routes return `503`; uploads still work.
 
 ## Startup
@@ -59,8 +59,12 @@ Run from the repository root inside `devenv shell`:
 | `just test-api` | Run Go tests |
 | `just test-web` | Run web tests |
 | `just test-ui` | Run shared UI tests |
-| `just lint` | Run Go vet and Biome |
+| `bun check` | Type-check all five TypeScript workspaces |
+| `bun fmt` | Format the TypeScript workspaces |
+| `just lint` | Run Go vet, the Bun canary linter, and the formatting check |
 | `just format` | Format repository |
+
+The built-in linter comes from the canary pinned in the `lint:ts` script. Bun 1.4.5 handles the rest of the toolchain.
 
 ## Project structure
 
@@ -135,5 +139,5 @@ just dev
 - API exits: inspect `devenv processes logs api` and the Go toolchain.
 - Queued generation or worker exits: inspect `devenv processes logs worker`, `/ready`, database access, and provider credentials.
 - AI or research failures: check `OPEN_ROUTER_API_KEY`, `OPEN_ROUTER_MODEL`, or `EXA_API_KEY`.
-- Email failures: check Resend credentials and a verified sender domain. Provider details go to API logs; clients receive `503`.
+- Email failures: check Resend credentials and a verified sender domain locally. In production, check the Email Service domain onboarding and the `EMAIL_GATEWAY_TOKEN` Worker secret; Cloudflare error codes such as `E_SENDER_DOMAIN_NOT_CONFIGURED` appear in API logs. Provider details go to API logs; clients receive `503`.
 - Rate-limit failures: check migrations 12 and 13 and logs for `rate_limit_store_failed`.

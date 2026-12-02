@@ -28,9 +28,9 @@ The original migration plan placed the frontend on Pages, API and generation wor
 ```bash
 bun install --frozen-lockfile
 just binaries
-bun run type-check
+bun check
 bun run --cwd apps/edge test
-bun run --cwd apps/edge check
+bun run --cwd apps/edge deploy:check
 ```
 
 Before changing the VPS Compose configuration, capture the running API's effective environment into a protected file on the server:
@@ -105,11 +105,27 @@ The command creates objects conditionally, verifies size and SHA-256 before uplo
 
 Once these pass, stop the retained VPS application containers explicitly and disable their obsolete timers. Keep the original volumes and configuration until the rollback window closes. Never remove volumes as part of the application retirement.
 
+## Email delivery
+
+OTP email goes through Cloudflare Email Service. Containers post each message to the Worker's `/__email` route, which checks `EMAIL_GATEWAY_TOKEN` and sends through the `EMAIL` `send_email` binding. The Worker sets the sender from `EMAIL_FROM_ADDRESS` and `EMAIL_FROM_NAME` in `apps/edge/wrangler.jsonc`, and the binding's `allowed_sender_addresses` must list the same address. Each request carries one recipient.
+
+To switch production from Resend:
+
+1. Onboard `slidesage.app` for sending under Email Service in the Cloudflare dashboard and let it add the DNS records. Until then, sends fail with `E_SENDER_DOMAIN_NOT_CONFIGURED`.
+2. Deploy the Worker. Without the secret, the gateway answers `404` and Containers keep using the Resend settings in `APP_ENV`.
+3. Store a random token as a Worker secret:
+
+```sh
+openssl rand -hex 32 | bunx wrangler secret put EMAIL_GATEWAY_TOKEN --config apps/edge/wrangler.jsonc
+```
+
+The secret creates a new Worker version, and the controller replaces both Containers with the gateway settings. To roll back, delete the secret; Containers return to Resend if `RESEND_API_KEY` is still in `APP_ENV`. Workers Paid includes a monthly sending allowance; see [Email Service pricing](https://developers.cloudflare.com/email-service/platform/pricing/).
+
 ## Lifecycle and operational limits
 
-The two Durable Object names are fixed; request paths cannot allocate additional instances or address the private worker. A one-minute Cloudflare Cron call renews a five-minute inactivity timeout. After a Durable Object restart, its constructor restores timeout and monitoring. Startup probes readiness before proxying. On an image or Worker version change, the controller signals the old supervisor and allows up to 60 seconds to drain before replacement.
+The two Durable Object names are fixed; request paths cannot allocate additional instances or address the private worker. Containers run on demand. API requests start the API and renew its five-minute inactivity timeout. Non-read requests also start the worker, which exits on its own once the generation queue has had no running or due work for `WORKER_IDLE_EXIT`; an exit within a minute of a wake restarts it, so a job enqueued during shutdown is not stranded. A five-minute Cron renews the worker's fifteen-minute backstop timeout only while it runs, or replaces it if it is still on an earlier release, and a six-hourly Cron starts it for maintenance. After a Durable Object restart, its constructor restores timeout and monitoring. Startup probes readiness before proxying. On an image or Worker version change, the controller signals the old supervisor and allows up to 60 seconds to drain before replacement.
 
-The supervisor keeps the converter alive while Go drains in-flight work, and exits when a dependency fails. River's durable PostgreSQL queue supplies recovery after interruption. The generation process schedules maintenance every 15 minutes; a separate VPS application timer is unnecessary. River polls PostgreSQL continuously, so Neon compute does not scale to zero; size the Neon plan for an always-on compute. Platform interruptions and missed heartbeats can still stop an instance, so real restart tests remain a production gate. Source: [Container lifecycle](https://developers.cloudflare.com/containers/concepts/architecture/).
+The supervisor keeps the converter alive while Go drains in-flight work, and exits when a dependency fails. River's durable PostgreSQL queue supplies recovery after interruption. The generation process runs maintenance on start and every 15 minutes while up; a separate VPS application timer is unnecessary. River polls PostgreSQL only while the worker runs, so Neon compute can scale to zero between bursts of use. Platform interruptions and missed heartbeats can still stop an instance, so real restart tests remain a production gate. Source: [Container lifecycle](https://developers.cloudflare.com/containers/concepts/architecture/).
 
 ## Preparation validation
 

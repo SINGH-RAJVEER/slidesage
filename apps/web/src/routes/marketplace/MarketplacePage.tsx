@@ -3,7 +3,7 @@ import { SearchBar } from "@slidesage/ui/components/SearchBar";
 import { useMediaQuery } from "@slidesage/ui/hooks/useMediaQuery";
 import { Fragment, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AnchoredAd, InlineAd } from "../../app/Ads";
+import { InlineAd } from "../../app/Ads";
 import Header from "../../app/Header";
 import { ROUTES } from "../../app/router/paths";
 import { useHorizonPageReady } from "../../app/transitions/HorizonTransition";
@@ -33,9 +33,9 @@ export default function MarketplacePage() {
 	const firstRowLength = useMediaQuery("(min-width: 1024px)") ? 3 : 2;
 	/* Always by name. A catalog the reader cannot reorder is one they can learn
 	   the shape of, and alphabetical is the order a name is looked up in. */
-	const visibleTemplates = CARD_TEMPLATES.filter((template) => matchesSearch(template, query)).sort(
-		(a, b) => a.name.localeCompare(b.name),
-	);
+	const visibleTemplates = CARD_TEMPLATES.filter((template) =>
+		matchesSearch(template, query),
+	).sort((a, b) => a.name.localeCompare(b.name));
 
 	const setInstalled = (templateId: string, installed: boolean) => {
 		try {
@@ -68,7 +68,11 @@ export default function MarketplacePage() {
 								{visibleTemplates.map((template, index) => (
 									<Fragment key={template.id}>
 										{index === firstRowLength ? (
-											<InlineAd placement="marketplace" maxWidth={970} className="col-span-full" />
+											<InlineAd
+												placement="marketplace"
+												maxWidth={970}
+												className="col-span-full"
+											/>
 										) : null}
 										<MarketplaceCard
 											template={template}
@@ -96,7 +100,6 @@ export default function MarketplacePage() {
 						)}
 					</div>
 				</section>
-				<AnchoredAd />
 			</main>
 		</div>
 	);

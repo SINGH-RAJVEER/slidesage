@@ -2,16 +2,22 @@ import { useAuth } from "@slidesage/ui";
 import { Button } from "@slidesage/ui/components/button";
 import { FloatingNotice } from "@slidesage/ui/components/FloatingNotice";
 import { LoadingScreen } from "@slidesage/ui/components/loading-screen";
-import { auth } from "@slidesage/ui/lib/auth-client";
+import {
+	auth,
+	isPasskeyCancellation,
+	passkeys,
+	passkeysSupported,
+} from "@slidesage/ui/lib/auth-client";
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Header from "../../app/Header";
+import { SiteFooter } from "../../app/SiteFooter";
 import { useHorizonPageReady } from "../../app/transitions/HorizonTransition";
 
 function sanitizeRedirectPath(value: string | null) {
-	if (!value) return "/";
-	if (!value.startsWith("/")) return "/";
-	if (value.startsWith("//")) return "/";
+	if (!value?.startsWith("/") || value.startsWith("//") || /[\\\t\r\n]/.test(value)) {
+		return "/";
+	}
 	return value;
 }
 
@@ -44,21 +50,24 @@ export default function SignInPage() {
 	const [submitting, setSubmitting] = useState(false);
 	const [switching, setSwitching] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [canUsePasskey] = useState(passkeysSupported);
 	const signUpTo =
 		redirectTo === "/" ? "/sign-up" : `/sign-up?redirect_url=${encodeURIComponent(redirectTo)}`;
 	const normalizedEmail = email.trim().toLowerCase();
 	const emailQuery = `email=${encodeURIComponent(normalizedEmail)}&redirect_url=${encodeURIComponent(redirectTo)}`;
 
-	// Redirect to dashboard if already signed in
 	useEffect(() => {
 		if (isSignedIn) {
-			navigate("/");
+			navigate(redirectTo, { replace: true });
 		}
-	}, [isSignedIn, navigate]);
+	}, [isSignedIn, navigate, redirectTo]);
 
 	const handleGoogleSignIn = async () => {
 		try {
-			const result = await auth.startSocialSignIn("google", window.location.origin + redirectTo);
+			const result = await auth.startSocialSignIn(
+				"google",
+				window.location.origin + redirectTo,
+			);
 			window.location.href = result.url;
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "Google sign-in failed.");
@@ -67,10 +76,30 @@ export default function SignInPage() {
 
 	const handleGithubSignIn = async () => {
 		try {
-			const result = await auth.startSocialSignIn("github", window.location.origin + redirectTo);
+			const result = await auth.startSocialSignIn(
+				"github",
+				window.location.origin + redirectTo,
+			);
 			window.location.href = result.url;
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "GitHub sign-in failed.");
+		}
+	};
+
+	const handlePasskeySignIn = async () => {
+		setError(null);
+		setSubmitting(true);
+
+		try {
+			await passkeys.signIn({ rememberMe });
+			await refreshSession({ force: true });
+			navigate(redirectTo, { replace: true });
+		} catch (err) {
+			// Closing the browser prompt is not an error worth reporting.
+			if (isPasskeyCancellation(err)) return;
+			setError(err instanceof Error ? err.message : "Passkey sign-in failed.");
+		} finally {
+			setSubmitting(false);
 		}
 	};
 
@@ -148,7 +177,9 @@ export default function SignInPage() {
 					});
 				} catch (deliveryErr) {
 					deliveryError =
-						deliveryErr instanceof Error ? deliveryErr.message : "Failed to send verification code";
+						deliveryErr instanceof Error
+							? deliveryErr.message
+							: "Failed to send verification code";
 				}
 				navigate(`/sign-up/verify-email?${emailQuery}`, {
 					replace: true,
@@ -192,7 +223,10 @@ export default function SignInPage() {
 					{step === "email" ? (
 						<form className="space-y-4" onSubmit={handleContinue}>
 							<div className="space-y-2">
-								<label htmlFor="email" className="text-sm font-medium text-white/80">
+								<label
+									htmlFor="email"
+									className="text-sm font-medium text-white/80"
+								>
 									Email
 								</label>
 								<input
@@ -221,7 +255,11 @@ export default function SignInPage() {
 								Remember me
 							</label>
 
-							<Button type="submit" className={primaryButtonClassName} disabled={submitting}>
+							<Button
+								type="submit"
+								className={primaryButtonClassName}
+								disabled={submitting}
+							>
 								{submitting ? "Checking..." : "Continue"}
 							</Button>
 						</form>
@@ -254,7 +292,10 @@ export default function SignInPage() {
 							{signedInAs}
 							<div className="space-y-2">
 								<div className="flex items-center justify-between gap-3">
-									<label htmlFor="password" className="text-sm font-medium text-white/80">
+									<label
+										htmlFor="password"
+										className="text-sm font-medium text-white/80"
+									>
 										Password
 									</label>
 									<a
@@ -277,7 +318,11 @@ export default function SignInPage() {
 								/>
 							</div>
 
-							<Button type="submit" className={primaryButtonClassName} disabled={submitting}>
+							<Button
+								type="submit"
+								className={primaryButtonClassName}
+								disabled={submitting}
+							>
 								{submitting ? "Signing in..." : "Sign In"}
 							</Button>
 							<Button
@@ -301,6 +346,16 @@ export default function SignInPage() {
 					</div>
 
 					<div className={step === "email" ? "space-y-3" : "hidden"}>
+						{step === "email" && canUsePasskey ? (
+							<Button
+								type="button"
+								onClick={handlePasskeySignIn}
+								className={secondaryButtonClassName}
+								disabled={submitting}
+							>
+								Sign in with a passkey
+							</Button>
+						) : null}
 						<button
 							type="button"
 							onClick={handleGoogleSignIn}
@@ -364,6 +419,7 @@ export default function SignInPage() {
 					</p>
 				</div>
 			</div>
+			<SiteFooter />
 		</div>
 	);
 }

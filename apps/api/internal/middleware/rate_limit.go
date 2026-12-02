@@ -155,7 +155,8 @@ func policyFor(method, path string) (ratePolicy, bool) {
 	case method == http.MethodPost && strings.HasPrefix(path, "/auth/sign-up/"):
 		return ratePolicy{"auth-sign-up-ip", 20, hour, false}, true
 	case method == http.MethodPut && path == "/profile" ||
-		method == http.MethodPost && (path == "/profile/email/verify" || path == "/profile/avatar" || path == "/profile/avatar/upload"):
+		method == http.MethodPost && (path == "/profile/email/verify" || path == "/profile/avatar" || path == "/profile/avatar/upload" || strings.HasPrefix(path, "/profile/passkeys")) ||
+		method == http.MethodDelete && strings.HasPrefix(path, "/profile/passkeys/"):
 		return ratePolicy{"profile-mutation", 10, fifteenMinutes, true}, true
 	case method == http.MethodPost && path == "/ai/connections" || method == http.MethodPut && strings.HasPrefix(path, "/ai/connections/") && !strings.HasSuffix(path, "/enabled"):
 		return ratePolicy{"ai-connection-write", 6, tenMinutes, true}, true

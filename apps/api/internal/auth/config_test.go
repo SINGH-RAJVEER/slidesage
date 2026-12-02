@@ -118,3 +118,60 @@ func TestResendEmailSenderStopsWhenContextIsCancelled(t *testing.T) {
 		t.Fatal("email request ignored context cancellation")
 	}
 }
+
+func TestCloudflareEmailSenderPostsMessageToGateway(t *testing.T) {
+	sender := CloudflareEmailSender{
+		URL:   "https://api.slidesage.app/__email",
+		Token: "gateway-token",
+		HTTPClient: &http.Client{Transport: roundTripFunc(func(request *http.Request) (*http.Response, error) {
+			if request.URL.String() != "https://api.slidesage.app/__email" {
+				t.Fatalf("unexpected URL: %s", request.URL)
+			}
+			if request.Header.Get("Authorization") != "Bearer gateway-token" {
+				t.Fatalf("unexpected authorization: %q", request.Header.Get("Authorization"))
+			}
+			var body map[string]string
+			if err := json.NewDecoder(request.Body).Decode(&body); err != nil {
+				t.Fatalf("decode request: %v", err)
+			}
+			if body["to"] != "user@example.com" || body["subject"] != "Your Slide Sage sign-in code" || !strings.Contains(body["text"], "123456") || body["from"] != "" {
+				t.Fatalf("unexpected message: %v", body)
+			}
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Body:       io.NopCloser(strings.NewReader(`{"messageId":"id-1"}`)),
+				Header:     make(http.Header),
+			}, nil
+		})},
+	}
+	if err := sender.SendOTP(context.Background(), "user@example.com", "123456", "sign-in", "User"); err != nil {
+		t.Fatalf("expected delivery, got %v", err)
+	}
+}
+
+func TestCloudflareEmailSenderPreservesProviderErrorCode(t *testing.T) {
+	sender := CloudflareEmailSender{
+		URL:   "https://api.slidesage.app/__email",
+		Token: "gateway-token",
+		HTTPClient: &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusBadGateway,
+				Body: io.NopCloser(strings.NewReader(
+					`{"code":"E_SENDER_DOMAIN_NOT_CONFIGURED","message":"Sender domain is not configured"}`,
+				)),
+				Header: make(http.Header),
+			}, nil
+		})},
+	}
+	err := sender.SendOTP(context.Background(), "user@example.com", "123456", "email-verification", "User")
+	if !errors.Is(err, ErrEmailDelivery) || !strings.Contains(err.Error(), "E_SENDER_DOMAIN_NOT_CONFIGURED: Sender domain is not configured") {
+		t.Fatalf("expected provider error code, got %v", err)
+	}
+}
+
+func TestCloudflareEmailSenderRequiresGatewaySettings(t *testing.T) {
+	err := CloudflareEmailSender{URL: "https://api.slidesage.app/__email"}.SendOTP(context.Background(), "user@example.com", "123456", "sign-in", "User")
+	if !errors.Is(err, ErrEmailDelivery) {
+		t.Fatalf("expected email delivery error, got %v", err)
+	}
+}

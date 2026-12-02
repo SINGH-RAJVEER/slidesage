@@ -77,17 +77,16 @@ func main() {
 		cookieName, sameSite = "__Secure-slidesage_token", http.SameSiteNoneMode
 	}
 	service, err := auth.NewService(auth.Config{
-		Database:       database,
-		AuthSecret:     env("AUTH_SECRET", "slidesage-local-development-secret"),
-		CookieName:     cookieName,
-		SecureCookies:  secureCookies,
-		SameSite:       sameSite,
-		BaseURL:        baseURL,
-		TrustedOrigins: splitList(env("BETTER_AUTH_TRUSTED_ORIGINS", env("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"))),
-		EmailSender: auth.ResendEmailSender{
-			APIKey: os.Getenv("RESEND_API_KEY"),
-			From:   os.Getenv("RESEND_FROM_EMAIL"),
-		},
+		Database:        database,
+		AuthSecret:      env("AUTH_SECRET", "slidesage-local-development-secret"),
+		CookieName:      cookieName,
+		SecureCookies:   secureCookies,
+		SameSite:        sameSite,
+		BaseURL:         baseURL,
+		TrustedOrigins:  splitList(env("BETTER_AUTH_TRUSTED_ORIGINS", env("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"))),
+		WebAuthnRPID:    os.Getenv("WEBAUTHN_RP_ID"),
+		WebAuthnOrigins: splitList(os.Getenv("WEBAUTHN_RP_ORIGINS")),
+		EmailSender:     emailSender(),
 	})
 	if err != nil {
 		fatal(logger, err)
@@ -95,6 +94,7 @@ func main() {
 	mux := http.NewServeMux()
 	auth.RegisterAuthRoutes(mux, service)
 	auth.RegisterProfileRoutes(mux, service)
+	auth.RegisterPasskeyRoutes(mux, service)
 	identity := service.AuthenticatedUserID
 	researchService := presentation.NewExaResearchService(os.Getenv("EXA_API_KEY"), nil)
 	presentation.RegisterRoutes(mux, presentation.NewService(presentation.NewRepository(database)).WithCache(readStore), func(_ context.Context, request *http.Request) (string, error) {
@@ -226,6 +226,20 @@ func envInt(name string, fallback int) int {
 	}
 	return value
 }
+
+// The edge Worker injects the gateway settings once EMAIL_GATEWAY_TOKEN is a
+// Worker secret. Until then, and outside Cloudflare, Resend stays in use.
+func emailSender() auth.EmailSender {
+	url, token := os.Getenv("EMAIL_GATEWAY_URL"), os.Getenv("EMAIL_GATEWAY_TOKEN")
+	if url != "" && token != "" {
+		return auth.CloudflareEmailSender{URL: url, Token: token}
+	}
+	return auth.ResendEmailSender{
+		APIKey: os.Getenv("RESEND_API_KEY"),
+		From:   os.Getenv("RESEND_FROM_EMAIL"),
+	}
+}
+
 func splitList(value string) []string {
 	values := []string{}
 	for _, item := range strings.Split(value, ",") {
