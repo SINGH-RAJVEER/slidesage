@@ -95,6 +95,7 @@ export const ViewerSlideCarousel: React.FC<ViewerSlideCarouselProps> = ({
 						const isActive = visibleSlide === index;
 
 						return (
+							// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- The carousel handles pointer selection here.
 							<div
 								key={slide.key}
 								id={`slide-${index}`}

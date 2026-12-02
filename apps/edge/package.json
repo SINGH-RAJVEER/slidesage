@@ -3,9 +3,9 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"type-check": "bun check --no-script",
+		"type-check": "bun check",
 		"test": "bun test",
-		"check": "bun run type-check && wrangler deploy --dry-run",
+		"deploy:check": "bun run type-check && wrangler deploy --dry-run",
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev"
 	},
