@@ -1,15 +1,22 @@
 import { DurableObject } from "cloudflare:workers";
+import { email } from "./email";
 import { storage } from "./storage";
 
 interface Env {
 	API: DurableObjectNamespace<ApiContainer>;
 	GENERATION: DurableObjectNamespace<GenerationContainer>;
 	OBJECTS: R2Bucket;
+	EMAIL: SendEmail;
 	VERSION: WorkerVersionMetadata;
 	// JSON object of application variables, uploaded as one Worker secret.
 	APP_ENV: string;
 	OBJECT_STORAGE_TOKEN: string;
 	OBJECT_STORAGE_URL: string;
+	// Until this secret exists, Containers keep using the Resend settings in APP_ENV.
+	EMAIL_GATEWAY_TOKEN?: string;
+	EMAIL_GATEWAY_URL: string;
+	EMAIL_FROM_ADDRESS: string;
+	EMAIL_FROM_NAME: string;
 	OTEL_EXPORTER_OTLP_ENDPOINT?: string;
 	OTEL_EXPORTER_OTLP_HEADERS?: string;
 }
@@ -138,6 +145,12 @@ class AppContainer extends DurableObject<Env> {
 						: {}),
 					OBJECT_STORAGE_URL: this.env.OBJECT_STORAGE_URL,
 					OBJECT_STORAGE_TOKEN: this.env.OBJECT_STORAGE_TOKEN,
+					...(this.env.EMAIL_GATEWAY_TOKEN
+						? {
+								EMAIL_GATEWAY_URL: this.env.EMAIL_GATEWAY_URL,
+								EMAIL_GATEWAY_TOKEN: this.env.EMAIL_GATEWAY_TOKEN,
+							}
+						: {}),
 				},
 			});
 			await this.ctx.storage.put("release", this.env.VERSION.id);
@@ -188,8 +201,14 @@ export class GenerationContainer extends AppContainer {
 export default {
 	async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 		try {
-			if (new URL(request.url).pathname.startsWith("/__storage/"))
+			const path = new URL(request.url).pathname;
+			if (path.startsWith("/__storage/"))
 				return await storage(request, env.OBJECTS, env.OBJECT_STORAGE_TOKEN);
+			if (path === "/__email")
+				return await email(request, env.EMAIL, env.EMAIL_GATEWAY_TOKEN, {
+					email: env.EMAIL_FROM_ADDRESS,
+					name: env.EMAIL_FROM_NAME,
+				});
 			// Writes may enqueue generation, so they start the worker ahead of the job.
 			if (!["GET", "HEAD", "OPTIONS"].includes(request.method))
 				ctx.waitUntil(env.GENERATION.getByName("generation").ensureRunning());
