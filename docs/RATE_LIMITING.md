@@ -1,4 +1,3 @@
-| `POST /feedback` | Authenticated user | 10 | 1 hour |
 # Rate limiting
 
 - Fixed-window counters live in PostgreSQL `api_rate_limits`, shared across API instances.
@@ -14,18 +13,22 @@
 | `/auth/sign-in/*` | Client IP | 30 | 15 minutes |
 | `/auth/sign-up/*` | Normalized email | 5 | 1 hour |
 | `/auth/sign-up/*` | Client IP | 20 | 1 hour |
-| `PUT /profile`, `POST /profile/email/verify`, `POST /profile/avatar`, `POST /profile/avatar/upload` | Authenticated user | 10 shared | 15 minutes |
+| `PUT /profile`, `POST /profile/email/verify`, `POST /profile/avatar`, `POST /profile/avatar/upload`, `POST /profile/passkeys/options`, `POST /profile/passkeys`, `DELETE /profile/passkeys/{id}` | Authenticated user | 10 shared | 15 minutes |
 | `POST /ai/connections`, `PUT /ai/connections/:provider` | Authenticated user | 6 shared | 10 minutes |
 | `DELETE /ai/connections/:provider`, `PUT /ai/selection`, `PUT /ai/connections/:provider/enabled` | Authenticated user | 20 shared | 10 minutes |
 | `POST /presentation-jobs` | Authenticated user | 15 | 1 minute |
 | `POST /billing/checkout` | Authenticated user | 10 | 10 minutes |
 | `POST /billing/verify` | Authenticated user | 20 | 15 minutes |
+| `POST /rewards/ads/sessions` | Authenticated user | 10 | 1 hour |
+| `POST /rewards/ads/sessions` | Client IP | 30 | 1 hour |
+| `POST /rewards/ads/sessions/:id/claim` | Authenticated user | 10 | 1 hour |
 | `POST /billing/webhook` | Client IP | 120 | 1 minute |
 | `GET /shared/:token` | Client IP | 60 | 1 minute |
 | `GET /shared/:token/assets/:sha256` | Client IP | 600 | 1 minute |
 | `POST /presentations/:id/share` | Authenticated user | 20 | 1 hour |
 | `GET /images/search` | Authenticated user | 60 | 1 hour |
 | `GET /presentations/:id/export/pptx` | Authenticated user | 30 | 1 hour |
+| `POST /feedback` | Authenticated user | 10 | 1 hour |
 
 - Evaluate both email and IP limits when a parseable email is present; IP limits always apply. Either exhausted counter rejects the request.
 - Invalid requests count because limiting precedes validation. `OPTIONS` bypasses limiting.

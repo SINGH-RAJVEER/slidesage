@@ -1,6 +1,6 @@
 import { FloatingNotice } from "@slidesage/ui/components/FloatingNotice";
 import { Switch } from "@slidesage/ui/components/switch";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 
 export interface PrivacyChoices {
 	diagnosticsEnabled: boolean;
@@ -35,13 +35,6 @@ export function PrivacySettings({ value, onSave }: PrivacySettingsProps) {
 	const [error, setError] = useState<string | null>(null);
 	const [message, setMessage] = useState<string | null>(null);
 
-	useEffect(() => {
-		return () => {
-			setError(null);
-			setMessage(null);
-		};
-	}, []);
-
 	const change = async (choice: PrivacyChoice, enabled: boolean) => {
 		setBusy(choice);
 		setError(null);
@@ -72,7 +65,11 @@ export function PrivacySettings({ value, onSave }: PrivacySettingsProps) {
 					<Switch aria-label="Strictly necessary telemetry" checked disabled />
 				</PrivacyRow>
 				{OPTIONAL_TELEMETRY.map((option) => (
-					<PrivacyRow key={option.id} label={option.label} description={option.description}>
+					<PrivacyRow
+						key={option.id}
+						label={option.label}
+						description={option.description}
+					>
 						<Switch
 							aria-label={option.label}
 							checked={optimistic[option.id] ?? value?.[option.id] ?? true}

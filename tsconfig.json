@@ -37,5 +37,13 @@
 		"noUncheckedIndexedAccess": true,
 		"noPropertyAccessFromIndexSignature": true,
 		"erasableSyntaxOnly": true
-	}
+	},
+	"files": [],
+	"references": [
+		{ "path": "./apps/web" },
+		{ "path": "./apps/edge" },
+		{ "path": "./libs/cards" },
+		{ "path": "./libs/types" },
+		{ "path": "./libs/ui" }
+	]
 }

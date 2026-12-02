@@ -66,12 +66,27 @@ func main() {
 		fatal(logger, err)
 	}
 
-	// A systemd timer runs maintenance separately from the continuous worker.
+	// VPS installs may run maintenance separately. Containers opt into the
+	// in-process schedule so cleanup does not depend on a VPS application timer.
 	if *maintenance {
 		runRecovery(signalContext, database)
 		runCleanup(signalContext, database, authService)
 		slog.Info("maintenance sweep finished")
 		return
+	}
+	var maintenanceInterval time.Duration
+	if value := os.Getenv("WORKER_MAINTENANCE_INTERVAL"); value != "" {
+		maintenanceInterval, err = time.ParseDuration(value)
+		if err != nil || maintenanceInterval < time.Minute {
+			fatal(logger, errors.New("WORKER_MAINTENANCE_INTERVAL must be a duration of at least one minute"))
+		}
+	}
+	var idleExit time.Duration
+	if value := os.Getenv("WORKER_IDLE_EXIT"); value != "" {
+		idleExit, err = time.ParseDuration(value)
+		if err != nil || idleExit < time.Minute {
+			fatal(logger, errors.New("WORKER_IDLE_EXIT must be a duration of at least one minute"))
+		}
 	}
 
 	continuousWorker, err := generation.NewWorkerClient(database, ai.ConnectionService{DB: database}, maxWorkers)
@@ -87,9 +102,38 @@ func main() {
 		fatal(logger, err)
 	}
 	ready.Store(true)
+	maintenanceDone := make(chan struct{})
+	maintenanceContext, cancelMaintenance := context.WithCancel(signalContext)
+	defer cancelMaintenance()
+	go func() {
+		defer close(maintenanceDone)
+		if maintenanceInterval == 0 {
+			return
+		}
+		// An on-demand worker may live for only a few minutes, so sweep on start.
+		runRecovery(maintenanceContext, database)
+		runCleanup(maintenanceContext, database, authService)
+		ticker := time.NewTicker(maintenanceInterval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-maintenanceContext.Done():
+				return
+			case <-ticker.C:
+				runRecovery(maintenanceContext, database)
+				runCleanup(maintenanceContext, database, authService)
+			}
+		}
+	}()
+	idle := make(chan struct{})
+	if idleExit > 0 {
+		go watchIdle(maintenanceContext, database, idleExit, idle)
+	}
 	slog.Info("generation worker started", slog.Int("concurrency", maxWorkers))
 	select {
 	case <-signalContext.Done():
+	case <-idle:
+		slog.Info("generation queue idle; worker exiting", slog.Duration("idle", idleExit))
 	case err := <-healthErrors:
 		if err != nil {
 			log.Printf("worker health server failed: %v", err)
@@ -97,6 +141,8 @@ func main() {
 	}
 
 	ready.Store(false)
+	cancelMaintenance()
+	<-maintenanceDone
 	healthDone := make(chan error, 1)
 	go func() {
 		healthContext, cancelHealth := context.WithTimeout(context.Background(), time.Second)
@@ -159,6 +205,35 @@ func startHealthServer(database *sql.DB, ready *atomic.Bool) (*http.Server, <-ch
 	}()
 	return server, errorChannel, nil
 }
+
+// watchIdle closes idle once the generation queue has had no active work for
+// the whole window. A failed check counts as activity, so database trouble
+// never stops a worker that may still own a job.
+func watchIdle(ctx context.Context, database *sql.DB, window time.Duration, idle chan<- struct{}) {
+	ticker := time.NewTicker(idleCheckInterval)
+	defer ticker.Stop()
+	lastActive := time.Now()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+		checkContext, cancel := context.WithTimeout(ctx, 5*time.Second)
+		active, err := generation.QueueActive(checkContext, database)
+		cancel()
+		if err != nil || active {
+			lastActive = time.Now()
+			continue
+		}
+		if time.Since(lastActive) >= window {
+			close(idle)
+			return
+		}
+	}
+}
+
+const idleCheckInterval = 15 * time.Second
 
 func runRecovery(ctx context.Context, database *sql.DB) {
 	if err := generation.RecoverTerminatedQueueJobs(ctx, database); err != nil && !errors.Is(err, context.Canceled) {

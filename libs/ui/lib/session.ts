@@ -9,6 +9,8 @@ export interface SessionUser {
 	emailVerified: boolean;
 	slideTokens: number;
 	landingPage?: LandingPage;
+	/** Whether the purchase page offers rewarded ads; absent means yes. */
+	showAdRewards?: boolean;
 	diagnosticsEnabled?: boolean;
 	personalizedAds?: boolean;
 	createdAt: string;
@@ -46,7 +48,9 @@ export async function fetchSessionWithRetry(
 
 			if (response.ok) {
 				const contentType = response.headers.get("content-type") || "";
-				const data = contentType.includes("application/json") ? await response.json() : null;
+				const data = contentType.includes("application/json")
+					? await response.json()
+					: null;
 				return data?.user || null;
 			}
 

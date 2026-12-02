@@ -95,8 +95,7 @@ export const ViewerSlideCarousel: React.FC<ViewerSlideCarouselProps> = ({
 						const isActive = visibleSlide === index;
 
 						return (
-							// biome-ignore lint/a11y/useKeyWithClickEvents: click only
-							// biome-ignore lint/a11y/useFocusableInteractive: mouse-based carousel
+							// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- The carousel handles pointer selection here.
 							<div
 								key={slide.key}
 								id={`slide-${index}`}
@@ -117,7 +116,10 @@ export const ViewerSlideCarousel: React.FC<ViewerSlideCarouselProps> = ({
 										edit={index === editableSlide ? edit : undefined}
 									/>
 								) : (
-									<PendingSlide takeaway={slide.takeaway} generation={generation} />
+									<PendingSlide
+										takeaway={slide.takeaway}
+										generation={generation}
+									/>
 								)}
 							</div>
 						);

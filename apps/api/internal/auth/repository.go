@@ -10,8 +10,8 @@ import (
 
 var ErrNotFound = errors.New("auth record not found")
 
-// userColumns lists the users columns scanUser reads, in its order.
-const userColumns = `id, name, email, email_verified, image, balance_millis::double precision / 1000, landing_page, diagnostics_enabled, personalized_ads, created_at, updated_at`
+// userColumns matches the column order read by scanUser.
+const userColumns = `id, name, email, email_verified, image, balance_millis::double precision / 1000, landing_page, show_ad_rewards, diagnostics_enabled, personalized_ads, created_at, updated_at`
 
 // signupPoints is the balance credited to every newly created user.
 const signupPoints = 10
@@ -123,7 +123,10 @@ func (repository *Repository) UpdateLandingPage(ctx context.Context, userID, lan
 	return scanUser(repository.database.QueryRowContext(ctx, `UPDATE users SET landing_page = $2, updated_at = NOW() WHERE id = $1 RETURNING `+userColumns, userID, landingPage))
 }
 
-// UpdatePrivacy changes the optional telemetry choices it is given and keeps the rest.
+func (repository *Repository) UpdateShowAdRewards(ctx context.Context, userID string, show bool) (User, error) {
+	return scanUser(repository.database.QueryRowContext(ctx, `UPDATE users SET show_ad_rewards = $2, updated_at = NOW() WHERE id = $1 RETURNING `+userColumns, userID, show))
+}
+
 func (repository *Repository) UpdatePrivacy(ctx context.Context, userID string, diagnosticsEnabled, personalizedAds *bool) (User, error) {
 	return scanUser(repository.database.QueryRowContext(ctx, `UPDATE users SET diagnostics_enabled = COALESCE($2, diagnostics_enabled), personalized_ads = COALESCE($3, personalized_ads), updated_at = NOW() WHERE id = $1 RETURNING `+userColumns, userID, diagnosticsEnabled, personalizedAds))
 }
@@ -284,7 +287,7 @@ type rowScanner interface {
 
 func scanUser(row rowScanner) (User, error) {
 	var user User
-	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.EmailVerified, &user.Image, &user.SlideTokens, &user.LandingPage, &user.DiagnosticsEnabled, &user.PersonalizedAds, &user.CreatedAt, &user.UpdatedAt)
+	err := row.Scan(&user.ID, &user.Name, &user.Email, &user.EmailVerified, &user.Image, &user.SlideTokens, &user.LandingPage, &user.ShowAdRewards, &user.DiagnosticsEnabled, &user.PersonalizedAds, &user.CreatedAt, &user.UpdatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return User{}, ErrNotFound
 	}
@@ -350,7 +353,7 @@ func (repository *Repository) UpsertOAuthUser(ctx context.Context, provider, pro
 		if idErr != nil {
 			return User{}, idErr
 		}
-		user = User{ID: userID, Name: name, Email: email, EmailVerified: true, SlideTokens: signupPoints, DiagnosticsEnabled: true, PersonalizedAds: true, CreatedAt: now, UpdatedAt: now}
+		user = User{ID: userID, Name: name, Email: email, EmailVerified: true, SlideTokens: signupPoints, ShowAdRewards: true, DiagnosticsEnabled: true, PersonalizedAds: true, CreatedAt: now, UpdatedAt: now}
 		if image != "" {
 			user.Image = &image
 		}

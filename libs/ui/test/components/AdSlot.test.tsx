@@ -4,7 +4,7 @@ import type { User } from "@slidesage/ui/context/AuthContext";
 import { act, render, waitFor } from "@testing-library/react";
 
 const mockAuthState: { user: User | null; loading: boolean } = { user: null, loading: true };
-const requestAd = mock(() => {});
+const requestAd = mock((_personalized: boolean) => {});
 const actualAds = await import("@slidesage/ui/lib/ads");
 
 mock.module("@slidesage/ui/context/AuthContext", () => ({ useAuth: () => mockAuthState }));
@@ -44,7 +44,7 @@ afterAll(() => {
 	globalThis.MutationObserver = RealMutationObserver;
 });
 
-const config = { clientId: "ca-pub-1234567890123456", slots: { generate: "1234567890" } };
+const config = { clientId: "ca-pub-1234567890123456", slots: { marketplace: "1234567890" } };
 const Link = ({ to, className, children }: AdLinkProps) => (
 	<a href={to} className={className}>
 		{children}
@@ -54,7 +54,7 @@ const Link = ({ to, className, children }: AdLinkProps) => (
 function renderSlot(props: { config?: typeof config | null; answerTimeoutMs?: number } = {}) {
 	return render(
 		<AdSlot
-			placement="generate"
+			placement="marketplace"
 			height={90}
 			maxWidth={728}
 			purchaseHref="/purchase"
@@ -111,6 +111,15 @@ describe("AdSlot", () => {
 		expect(slot).not.toHaveAttribute("aria-hidden");
 		expect(slot).not.toHaveAttribute("inert");
 		expect(getByText("Remove ads")).toHaveAttribute("href", "/purchase");
+	});
+
+	it("requests a non-personalized ad for a reader who opts out", async () => {
+		signInBelowThreshold();
+		if (mockAuthState.user) mockAuthState.user.personalizedAds = false;
+		requestAd.mockClear();
+		renderSlot();
+
+		await waitFor(() => expect(requestAd).toHaveBeenCalledWith(false));
 	});
 
 	it("removes itself when AdSense has no ad", async () => {

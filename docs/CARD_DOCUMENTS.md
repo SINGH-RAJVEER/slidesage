@@ -5,7 +5,7 @@
 
 ## Schema
 
-- `libs/cards`, published internally as `@slidesage/cards`, owns schema version 3. Converter and browser use the same validation.
+- `libs/cards`, published internally as `@slidesage/cards`, owns schema version 3 for the browser. `apps/api/internal/cards` implements the same schema in Go for the converter. A Go test keeps the shared data identical; validation rules must be changed in both by hand.
 - Versions 1 and 2 upgrade on read; saves write version 3.
 - Documents contain `schemaVersion`, `title`, `theme`, `cardOrder`, and `cards` keyed by ID.
 - Cards contain `takeaway`, `role`, `layout`, `nodes`, `sourceIds`, and optional `notes`.
@@ -20,7 +20,7 @@
 
 ## Converter
 
-- `apps/converter` is a private Bun HTTP service. Conversion requests send `X-Card-Schema-Version: 3`; mismatches return `409`.
+- `apps/api/cmd/converter` is a private Go HTTP service. Conversion requests send `X-Card-Schema-Version: 3`; mismatches return `409`.
 - Conversion, assembly, and validation receive owned `assetIds`.
 
 | Method | Path | Purpose |
@@ -37,7 +37,9 @@
 - Conversion strips HTML formatting tags, control/zero-width characters, and bidirectional overrides, while preserving literal comparisons such as `a<b`.
 - Markdown bold and italic become rich-text runs. Operation ID and card position produce repeatable IDs.
 - Numeric strings such as `"1,200"` become chart values; values with units such as `"4%"` are rejected.
-- Run `just converter` locally or `just converter-bundle` for the image bundle. Default address is `127.0.0.1:8090`.
+- Run `just converter` locally. `just binaries` builds the image binary, and `converter -health` checks a running service. Default address is `127.0.0.1:8090`.
+- `apps/api/internal/cardconverter/testdata` holds 500 requests with their expected answers: statuses, JSON bytes, and a hash of every PPTX part. A Go test replays them against the handler and fails on any difference. After an intended output change, re-record with `go test ./internal/cardconverter -run TestAnswersMatchTheRecordedConverter -update` from `apps/api` and review which parts changed.
+- Templates, the drafting schema, and theme colors are generated from `libs/cards` into embedded files by `apps/api/internal/cards/data/generate.ts`. Go tests regenerate them and fail on drift. The fixed PPTX parts in `apps/api/internal/cards/pptx/templates` are maintained by hand.
 - Production sidecars have no public ingress. Go services use `CARD_CONVERTER_URL=http://127.0.0.1:8090`.
 
 ## Generation
@@ -92,7 +94,8 @@ Every widget has size `small`, `medium`, `large`, or `full`:
 
 - `/presentation-outlines` accepts generation fields plus a client `outline_id`, returning `plan`, photo availability, charged points, and remaining points.
 - Planning has its own `outline` reservation/settlement; repeated IDs return `409`.
-- Users can edit, reorder, add, or remove entries and change layouts or photo searches.
+- Users can edit, reorder, add, or remove entries and change layouts or photo searches. The page lists the points beside a wireframe layout picker for the selected card, which opens in a bottom sheet on phones.
+- Going back from a loaded outline carries it along as the plan, so returning with the same prompt and slide count, or the same reviewed sources, reuses it instead of planning and charging again.
 - The browser keeps the latest unfinished outline and its request settings per account. Returning or refreshing restores edits and photo availability without another planning charge. Starting a new outline replaces this draft; an accepted generation clears it.
 - Submit the approved `plan` to `/presentation-jobs` with `slide_count` matching its length. Submission and worker validate it; drafting follows its order.
 - A deck that fails after an approved outline saves it as `failure.retry.plan`. Retrying opens that outline instead of planning, and charging for, a new one while the prompt and slide count are unchanged and, with research, while the reviewed sources are exactly the saved ones, since the plan cites them by position. Changing any of these plans afresh. A restored outline offers photo layouts only if it already used one.
@@ -105,7 +108,8 @@ Every widget has size `small`, `medium`, `large`, or `full`:
 - Browser and share views load the remote URL; asset routes redirect. PPTX downloads the photo into the file without retaining a copy.
 - Upload limits are 15 MB, 50 megapixels, and 12000px per side; costly formats may be rejected below those limits.
 - Decoding has a 192 MB per-process budget, with at most four uploads read concurrently. Images exceeding the decode budget are rejected.
-- Stored images normalize to at most 2400px width, then JPEG or transparent PNG. Object keys are `presentations/{id}/assets/{sha256}`, stored as files under `PRESENTATION_STORAGE_DIR`; metadata includes MIME, dimensions, size, and source.
+- Stored images normalize to at most 2400px width, then JPEG or transparent PNG. Object keys are `presentations/{id}/assets/{sha256}.jpg` or `.png`, stored in private R2 through `OBJECT_STORAGE_URL`, or under `PRESENTATION_STORAGE_DIR` for local development. Metadata includes MIME, dimensions, size, and source.
+- The remote gateway streams normalized objects up to 96 MiB into R2 with checksum validation. Normalization can expand a source image; source uploads retain their 15 MB limit.
 - Remote downloads allow only approved hosts and redirects. Historical Pexels assets and credits remain readable.
 - `STOCK_LIBRARIES` shares attribution metadata between browser and converter.
 
@@ -117,7 +121,7 @@ Every widget has size `small`, `medium`, `large`, or `full`:
 | `GET` | `/presentations/{id}/assets/{sha256}` | Serve owned stored image or redirect to hotlink |
 
 - Without `UNSPLASH_ACCESS_KEY`, stock routes return `503` and generation uses text layouts. Uploads remain available.
-- Production stock photos are enabled by setting `UNSPLASH_ACCESS_KEY` in the server `.env`. See [VPS deployment](VPS_DEPLOYMENT.md).
+- Production stock photos are enabled by setting `UNSPLASH_ACCESS_KEY` in the Worker `APP_ENV` secret. See [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md).
 - AI image generation remains disabled until priced.
 
 ## Storage
@@ -166,13 +170,13 @@ Every widget has size `small`, `medium`, `large`, or `full`:
 - Owner `GET /presentations/{id}/export/pptx` exports the current saved revision.
 - API sends document, sources, and up to 64 MiB of referenced images to `/v1/documents/pptx`; converter body limit is 96 MiB for base64 encoding.
 - Unsplash images download and normalize for that export. Unavailable photos return `502`.
-- `apps/converter/src/pptx.ts` uses pptxgenjs to write one 13.333 × 7.5 inch slide per card.
+- `apps/api/internal/cards/pptx` writes one 13.333 × 7.5 inch slide per card. The same document and images always produce the same parts, byte for byte apart from timestamps. Fixed parts live in `apps/api/internal/cards/pptx/templates`; `.tmpl` parts fill `{{name}}` placeholders per deck. File properties, including those of embedded chart workbooks, name SlideSage as author and company.
 - Text, lists, comparison/process content, pictures, charts with editable data, tables, meters, and callouts use native PowerPoint objects.
 - Image crops and widget geometry follow browser layouts. Theme translucency flattens onto the card surface; cover gradients use a PNG overlay.
 - Citations hyperlink HTTP/HTTPS sources, photos retain linked credits, and notes become speaker notes. Donut totals are omitted.
 - Text shrinks to half its designed size instead of splitting cards. Fit uses average glyph-width estimates; PowerPoint shrink-on-overflow activates after text editing.
 - Download names use the title. Browser download is disabled during editing or unsaved changes.
-- Exports are unrecorded and include creation time, so repeated downloads are not byte-identical. Fonts are referenced, never embedded.
+- Exports are unrecorded and include creation time, so repeated downloads are not byte-identical. Charts are numbered from one in every file. Fonts are referenced, never embedded.
 
 ## Browser
 

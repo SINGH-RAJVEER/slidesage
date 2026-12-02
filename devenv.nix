@@ -1,9 +1,31 @@
 { pkgs, lib, config, ... }:
+let
+	# Pin Bun to the release CI uses until nixpkgs catches up.
+	bunVersion = lib.removePrefix "bun@" (builtins.fromJSON (builtins.readFile ./package.json)).packageManager;
+	bunReleases = {
+		x86_64-linux = { asset = "linux-x64"; sha256 = "94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb"; };
+		aarch64-linux = { asset = "linux-aarch64"; sha256 = "18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84"; };
+		x86_64-darwin = { asset = "darwin-x64"; sha256 = "a4972e778cce4b6a194d7d289f326aa61576d71d80b7a53e9da2f3739566e5fd"; };
+		aarch64-darwin = { asset = "darwin-aarch64"; sha256 = "b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10"; };
+	};
+	bunRelease = bunReleases.${pkgs.stdenv.hostPlatform.system};
+	bun = pkgs.bun.overrideAttrs (_: {
+		version = bunVersion;
+		src = pkgs.fetchurl {
+			url = "https://github.com/oven-sh/bun/releases/download/bun-v${bunVersion}/bun-${bunRelease.asset}.zip";
+			inherit (bunRelease) sha256;
+		};
+	});
+in
 {
 	dotenv.enable = true;
 
 	packages = [
-		pkgs.bun
+		bun
+		pkgs.nodejs_24
+		pkgs.openssh
+		pkgs.docker-client
+		pkgs.shellcheck
 		pkgs.go
 		pkgs.watchexec
 		pkgs.goose
@@ -75,8 +97,8 @@
 			};
 		};
 		converter = {
-			exec = "bun src/main.ts";
-			cwd = "apps/converter";
+			exec = "go run ./cmd/converter";
+			cwd = "apps/api";
 			ready = {
 				http.get = {
 					host = "127.0.0.1";

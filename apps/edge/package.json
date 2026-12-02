@@ -1,0 +1,15 @@
+{
+	"name": "@slidesage/edge",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"type-check": "bun check",
+		"test": "bun test",
+		"deploy:check": "bun run type-check && wrangler deploy --dry-run",
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "5.20261026.1"
+	}
+}

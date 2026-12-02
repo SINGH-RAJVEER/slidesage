@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/SINGH-RAJVEER/SlideSage/apps/api/internal/observability"
 )
 
 func TestWriteErrorCodeUsesBetterAuthErrorShape(t *testing.T) {
@@ -45,4 +47,19 @@ func TestWriteServiceErrorReportsMissingAccountForPasswordReset(t *testing.T) {
 	if !strings.Contains(message, "Create an account") {
 		t.Fatalf("expected the message to point at sign-up, got: %q", message)
 	}
+}
+
+func TestDiagnosticsCookieClearsOnSignOut(t *testing.T) {
+	service := &Service{}
+	request := httptest.NewRequest(http.MethodPost, "/auth/sign-out", nil)
+	request.AddCookie(&http.Cookie{Name: observability.DiagnosticsCookieName, Value: observability.DiagnosticsOffValue})
+	response := httptest.NewRecorder()
+	service.signOutHandler(response, request)
+
+	for _, cookie := range response.Result().Cookies() {
+		if cookie.Name == observability.DiagnosticsCookieName && cookie.MaxAge < 0 && cookie.HttpOnly {
+			return
+		}
+	}
+	t.Fatalf("sign-out did not clear the diagnostics cookie: %v", response.Header().Values("Set-Cookie"))
 }

@@ -8,6 +8,7 @@ import {
 	type BillingVerifyRequest,
 	type BillingVerifyResponse,
 } from "@slidesage/types";
+import { useAuth } from "@slidesage/ui";
 import { Button } from "@slidesage/ui/components/button";
 import {
 	Card,
@@ -24,6 +25,7 @@ import { Check } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Header from "../../app/Header";
 import { takeBalance } from "./billing-data";
+import EarnPointsSection from "./EarnPointsSection";
 
 declare global {
 	interface Window {
@@ -62,6 +64,7 @@ function loadRazorpayScript(): Promise<void> {
 }
 
 export default function PurchaseTokensPage() {
+	const { user } = useAuth();
 	const [customAmount, setCustomAmount] = useState<string>("");
 	const [selectedOption, setSelectedOption] = useState<BillingPackName | null>(null);
 	const [isProcessing, setIsProcessing] = useState(false);
@@ -116,8 +119,7 @@ export default function PurchaseTokensPage() {
 			});
 
 			const data = (await res.json().catch(() => ({}))) as
-				| BillingCheckoutResponse
-				| ApiErrorResponse;
+				BillingCheckoutResponse | ApiErrorResponse;
 			if (!res.ok) {
 				throw new Error("error" in data ? data.error.message : "Failed to start checkout");
 			}
@@ -157,7 +159,9 @@ export default function PurchaseTokensPage() {
 								slide_tokens: verifyData.new_balance,
 							});
 							publishPointsBalance(verifyData.new_balance);
-							setSuccessMessage(`${verifyData.tokens_awarded} points added to your account!`);
+							setSuccessMessage(
+								`${verifyData.tokens_awarded} points added to your account!`,
+							);
 							resolve();
 						} catch (err) {
 							reject(err);
@@ -223,16 +227,32 @@ export default function PurchaseTokensPage() {
 			{/* Main Content */}
 			<div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] desktop:px-8 desktop:py-8">
 				<div className="w-full max-w-[1800px] mx-auto relative">
-					<div className="mb-14 flex min-h-48 flex-col items-center justify-center space-y-2 py-10">
-						<h2 className="text-white/40 text-sm uppercase tracking-widest font-medium">
-							Current Balance
-						</h2>
-						<div className="flex items-baseline gap-2">
-							<span className="text-4xl font-light text-white">
-								{balance?.slide_tokens?.toFixed(1) ?? "0.0"}
-							</span>
-							<span className="text-lg text-white/40 font-light">points</span>
+					{/* The earn section sits beside the balance; without it the balance stays centered. */}
+					<div className="mb-14 flex min-h-48 flex-col items-center justify-center gap-8 py-10 desktop:flex-row desktop:items-stretch desktop:gap-0">
+						<div className="flex flex-col items-center justify-center space-y-2">
+							<h2 className="text-white/40 text-sm uppercase tracking-widest font-medium">
+								Current Balance
+							</h2>
+							<div className="flex items-baseline gap-2">
+								<span className="text-4xl font-light text-white">
+									{balance?.slide_tokens?.toFixed(1) ?? "0.0"}
+								</span>
+								<span className="text-lg text-white/40 font-light">points</span>
+							</div>
 						</div>
+						{user?.showAdRewards !== false ? (
+							<EarnPointsSection
+								onBalance={(newBalance) => setBalance({ slide_tokens: newBalance })}
+								onError={(message) => {
+									setSuccessMessage(null);
+									setErrorMessage(message);
+								}}
+								onSuccess={(message) => {
+									setErrorMessage(null);
+									setSuccessMessage(message);
+								}}
+							/>
+						) : null}
 					</div>
 
 					{/* Purchase Options */}
@@ -241,7 +261,9 @@ export default function PurchaseTokensPage() {
 						<Card className="flex flex-col border border-white/10 bg-black/20 transition-colors hover:bg-white/5">
 							<CardHeader>
 								<CardTitle className="text-white text-2xl">Starter Pack</CardTitle>
-								<CardDescription className="text-white/60">Perfect for trying out</CardDescription>
+								<CardDescription className="text-white/60">
+									Perfect for trying out
+								</CardDescription>
 							</CardHeader>
 							<CardContent className="flex-1 flex flex-col">
 								<div className="flex-1 space-y-4">
@@ -255,10 +277,14 @@ export default function PurchaseTokensPage() {
 									</div>
 									<div className="pt-4 space-y-3 border-t border-white/10 mt-6">
 										<div className="text-sm text-white/70">
-											<span className="text-white/50">• Standard generation speed</span>
+											<span className="text-white/50">
+												• Standard generation speed
+											</span>
 										</div>
 										<div className="text-sm text-white/70">
-											<span className="text-white/50">• Standard support</span>
+											<span className="text-white/50">
+												• Standard support
+											</span>
 										</div>
 									</div>
 								</div>
@@ -283,12 +309,16 @@ export default function PurchaseTokensPage() {
 						<Card className="relative flex flex-col border border-white/10 bg-black/20 transition-colors hover:bg-white/5">
 							<CardHeader>
 								<CardTitle className="text-white text-2xl">Pro Pack</CardTitle>
-								<CardDescription className="text-white/60">Most popular choice</CardDescription>
+								<CardDescription className="text-white/60">
+									Most popular choice
+								</CardDescription>
 							</CardHeader>
 							<CardContent className="flex-1 flex flex-col">
 								<div className="flex-1 space-y-4">
 									<div className="pb-7 pt-4 text-center">
-										<div className="text-5xl font-bold text-white mb-2">250</div>
+										<div className="text-5xl font-bold text-white mb-2">
+											250
+										</div>
 										<div className="text-white/60">points</div>
 									</div>
 									<div className="text-center">
@@ -299,12 +329,16 @@ export default function PurchaseTokensPage() {
 										<div className="text-sm text-white/80 flex items-start gap-2">
 											<span className="text-green-400 mt-0.5">✓</span>
 											<span>
-												<span className="font-semibold">Ad-Free Experience</span> ({AD_FREE_POINTS}+
-												points)
+												<span className="font-semibold">
+													Ad-Free Experience
+												</span>{" "}
+												({AD_FREE_POINTS}+ points)
 											</span>
 										</div>
 										<div className="text-sm text-white/70">
-											<span className="text-white/50">• Standard generation speed</span>
+											<span className="text-white/50">
+												• Standard generation speed
+											</span>
 										</div>
 									</div>
 								</div>
@@ -332,35 +366,52 @@ export default function PurchaseTokensPage() {
 							</div>
 							<Card className="flex flex-col border border-blue-400/30 bg-black/20 transition-colors hover:bg-white/5">
 								<CardHeader>
-									<CardTitle className="text-white text-2xl">Premium Pack</CardTitle>
-									<CardDescription className="text-white/60">Maximum savings</CardDescription>
+									<CardTitle className="text-white text-2xl">
+										Premium Pack
+									</CardTitle>
+									<CardDescription className="text-white/60">
+										Maximum savings
+									</CardDescription>
 								</CardHeader>
 								<CardContent className="flex-1 flex flex-col">
 									<div className="flex-1 space-y-4">
 										<div className="pb-7 pt-4 text-center">
-											<div className="text-5xl font-bold text-white mb-2">625</div>
+											<div className="text-5xl font-bold text-white mb-2">
+												625
+											</div>
 											<div className="text-white/60">points</div>
 										</div>
 										<div className="text-center">
-											<div className="text-3xl font-bold text-blue-400">₹1000</div>
-											<div className="text-sm text-green-400 mt-1">Save 20%</div>
+											<div className="text-3xl font-bold text-blue-400">
+												₹1000
+											</div>
+											<div className="text-sm text-green-400 mt-1">
+												Save 20%
+											</div>
 										</div>
 										<div className="pt-4 space-y-3 border-t border-white/10 mt-6">
 											<div className="text-sm text-white/80 flex items-start gap-2">
 												<span className="text-green-400 mt-0.5">✓</span>
 												<span>
-													<span className="font-semibold">Ad-Free Experience</span> (
-													{AD_FREE_POINTS}+ points)
+													<span className="font-semibold">
+														Ad-Free Experience
+													</span>{" "}
+													({AD_FREE_POINTS}+ points)
 												</span>
 											</div>
 											<div className="text-sm text-white/80 flex items-start gap-2">
 												<span className="text-green-400 mt-0.5">✓</span>
 												<span>
-													<span className="font-semibold">Priority Throughput</span> (100+ points)
+													<span className="font-semibold">
+														Priority Throughput
+													</span>{" "}
+													(100+ points)
 												</span>
 											</div>
 											<div className="text-sm text-white/70">
-												<span className="text-white/50">• Maximum savings per token</span>
+												<span className="text-white/50">
+													• Maximum savings per token
+												</span>
 											</div>
 										</div>
 									</div>
@@ -417,7 +468,9 @@ export default function PurchaseTokensPage() {
 												className="hide-number-spin h-[5.75rem] appearance-none border-0 bg-transparent px-0 py-0 text-center text-5xl font-bold text-white placeholder:text-white/25 shadow-none focus-visible:border-0 focus-visible:outline-none focus-visible:ring-0 desktop:text-5xl"
 											/>
 											{customAmount && !isCustomAmountValid() && (
-												<p className="text-red-400 text-sm">Must be 25-10000</p>
+												<p className="text-red-400 text-sm">
+													Must be 25-10000
+												</p>
 											)}
 										</div>
 									</div>
@@ -428,35 +481,50 @@ export default function PurchaseTokensPage() {
 													₹{calculateCustomPrice(customAmount).toFixed(0)}
 												</div>
 												{parseInt(customAmount, 10) >= 625 && (
-													<div className="text-sm text-green-400 mt-1">20% Discount Applied</div>
+													<div className="text-sm text-green-400 mt-1">
+														20% Discount Applied
+													</div>
 												)}
-												{parseInt(customAmount, 10) >= 250 && parseInt(customAmount, 10) < 625 && (
-													<div className="text-sm text-green-400 mt-1">10% Discount Applied</div>
-												)}
+												{parseInt(customAmount, 10) >= 250 &&
+													parseInt(customAmount, 10) < 625 && (
+														<div className="text-sm text-green-400 mt-1">
+															10% Discount Applied
+														</div>
+													)}
 											</>
 										)}
 									</div>
 									<div className="mt-6 space-y-3 border-t border-white/10 pt-4">
-										{customAmount && isCustomAmountValid() && parseInt(customAmount, 10) >= 30 && (
-											<>
-												{parseInt(customAmount, 10) >= 30 && (
-													<div className="text-sm text-white/80 flex items-start gap-2">
-														<span className="text-green-400 mt-0.5">✓</span>
-														<span>
-															<span className="font-semibold">Ad-Free Experience</span>
-														</span>
-													</div>
-												)}
-												{parseInt(customAmount, 10) >= 100 && (
-													<div className="text-sm text-white/80 flex items-start gap-2">
-														<span className="text-green-400 mt-0.5">✓</span>
-														<span>
-															<span className="font-semibold">Priority Throughput</span>
-														</span>
-													</div>
-												)}
-											</>
-										)}
+										{customAmount &&
+											isCustomAmountValid() &&
+											parseInt(customAmount, 10) >= 30 && (
+												<>
+													{parseInt(customAmount, 10) >= 30 && (
+														<div className="text-sm text-white/80 flex items-start gap-2">
+															<span className="text-green-400 mt-0.5">
+																✓
+															</span>
+															<span>
+																<span className="font-semibold">
+																	Ad-Free Experience
+																</span>
+															</span>
+														</div>
+													)}
+													{parseInt(customAmount, 10) >= 100 && (
+														<div className="text-sm text-white/80 flex items-start gap-2">
+															<span className="text-green-400 mt-0.5">
+																✓
+															</span>
+															<span>
+																<span className="font-semibold">
+																	Priority Throughput
+																</span>
+															</span>
+														</div>
+													)}
+												</>
+											)}
 									</div>
 								</div>
 								<Button

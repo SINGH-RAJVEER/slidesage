@@ -68,6 +68,7 @@ func (service *Service) verifyAccountEmailHandler(writer http.ResponseWriter, re
 		return
 	}
 	service.setJWTCookie(writer, session)
+	service.syncDiagnosticsCookie(writer, request, user.DiagnosticsEnabled)
 	writeJSON(writer, http.StatusOK, map[string]any{"status": true, "token": session.Token, "user": user})
 }
 
@@ -159,6 +160,7 @@ func (service *Service) signInHandler(writer http.ResponseWriter, request *http.
 	}
 	persistent := body.RememberMe == nil || *body.RememberMe
 	service.setJWTCookieWithPersistence(writer, session, persistent)
+	service.syncDiagnosticsCookie(writer, request, user.DiagnosticsEnabled)
 	writeJSON(writer, http.StatusOK, map[string]any{"redirect": false, "token": session.Token, "url": nil, "user": user})
 }
 
@@ -179,6 +181,7 @@ func (service *Service) signInWithOTPHandler(writer http.ResponseWriter, request
 	}
 	persistent := body.RememberMe == nil || *body.RememberMe
 	service.setJWTCookieWithPersistence(writer, session, persistent)
+	service.syncDiagnosticsCookie(writer, request, user.DiagnosticsEnabled)
 	writeJSON(writer, http.StatusOK, map[string]any{"token": session.Token, "user": user})
 }
 
@@ -201,16 +204,18 @@ func (service *Service) signInOptionsHandler(writer http.ResponseWriter, request
 
 func (service *Service) signOutHandler(writer http.ResponseWriter, request *http.Request) {
 	http.SetCookie(writer, &http.Cookie{Name: service.config.CookieName, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, Secure: service.config.SecureCookies, SameSite: service.config.SameSite})
+	service.syncDiagnosticsCookie(writer, request, true)
 	writeJSON(writer, http.StatusOK, map[string]bool{"success": true})
 }
 
 func (service *Service) getSessionHandler(writer http.ResponseWriter, request *http.Request) {
 	session, user, err := service.AuthenticateJWT(request.Context(), service.sessionToken(request))
 	if err != nil {
+		service.syncDiagnosticsCookie(writer, request, true)
 		writeJSON(writer, http.StatusOK, nil)
 		return
 	}
-	service.syncDiagnosticsCookie(writer, request, user)
+	service.syncDiagnosticsCookie(writer, request, user.DiagnosticsEnabled)
 	writeJSON(writer, http.StatusOK, map[string]any{"session": map[string]any{"id": session.ID, "token": session.Token, "userId": session.UserID, "expiresAt": session.ExpiresAt}, "user": user})
 }
 
@@ -233,19 +238,20 @@ func (service *Service) updateProfileHandler(writer http.ResponseWriter, request
 		return
 	}
 	var body struct {
-		Name            *string `json:"name"`
-		Email           *string `json:"email"`
-		CurrentPassword string  `json:"currentPassword"`
-		NewPassword     *string `json:"newPassword"`
-		LandingPage     *string `json:"landingPage"`
-		Diagnostics     *bool   `json:"diagnosticsEnabled"`
-		PersonalizedAds *bool   `json:"personalizedAds"`
+		Name               *string `json:"name"`
+		Email              *string `json:"email"`
+		CurrentPassword    string  `json:"currentPassword"`
+		NewPassword        *string `json:"newPassword"`
+		LandingPage        *string `json:"landingPage"`
+		ShowAdRewards      *bool   `json:"showAdRewards"`
+		DiagnosticsEnabled *bool   `json:"diagnosticsEnabled"`
+		PersonalizedAds    *bool   `json:"personalizedAds"`
 	}
 	if !decodeJSON(writer, request, &body) {
 		return
 	}
-	privacy := body.Diagnostics != nil || body.PersonalizedAds != nil
-	if body.NewPassword != nil && (body.Name != nil || body.Email != nil || body.LandingPage != nil || privacy) {
+	privacy := body.DiagnosticsEnabled != nil || body.PersonalizedAds != nil
+	if body.NewPassword != nil && (body.Name != nil || body.Email != nil || body.LandingPage != nil || body.ShowAdRewards != nil || privacy) {
 		writeError(writer, http.StatusBadRequest, "Password changes cannot be combined with profile updates")
 		return
 	}
@@ -262,16 +268,16 @@ func (service *Service) updateProfileHandler(writer http.ResponseWriter, request
 		return
 	}
 	if privacy {
-		if body.Name != nil || body.Email != nil || body.LandingPage != nil {
+		if body.Name != nil || body.Email != nil || body.LandingPage != nil || body.ShowAdRewards != nil {
 			writeError(writer, http.StatusBadRequest, "Privacy changes cannot be combined with other profile updates")
 			return
 		}
-		updated, err := service.UpdatePrivacy(request.Context(), user.ID, body.Diagnostics, body.PersonalizedAds)
+		updated, err := service.UpdatePrivacy(request.Context(), user.ID, body.DiagnosticsEnabled, body.PersonalizedAds)
 		if err != nil {
 			writeServiceError(writer, err)
 			return
 		}
-		service.syncDiagnosticsCookie(writer, request, updated)
+		service.syncDiagnosticsCookie(writer, request, updated.DiagnosticsEnabled)
 		writeJSON(writer, http.StatusOK, map[string]any{"user": updated})
 		return
 	}
@@ -286,6 +292,19 @@ func (service *Service) updateProfileHandler(writer http.ResponseWriter, request
 			return
 		}
 		writeJSON(writer, http.StatusOK, map[string]any{"user": pending, "pending_email": normalizeEmail(*body.Email), "verification_required": true})
+		return
+	}
+	if body.ShowAdRewards != nil {
+		if body.Name != nil || body.Email != nil || body.LandingPage != nil {
+			writeError(writer, http.StatusBadRequest, "Ad reward visibility cannot be combined with other profile updates")
+			return
+		}
+		updated, err := service.UpdateShowAdRewards(request.Context(), user.ID, *body.ShowAdRewards)
+		if err != nil {
+			writeServiceError(writer, err)
+			return
+		}
+		writeJSON(writer, http.StatusOK, map[string]any{"user": updated})
 		return
 	}
 	if body.LandingPage != nil {

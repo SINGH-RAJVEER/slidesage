@@ -2,6 +2,7 @@
 
 - `apps/api/internal/observability` exports API and worker traces, metrics, and logs through OTLP HTTP/protobuf.
 - Export starts only with `OTEL_EXPORTER_OTLP_ENDPOINT`; otherwise processes write local text logs.
+- Cloudflare Worker observability is separate from Datadog export; enabling one does not establish ingestion by the other.
 
 ## Signals
 
@@ -49,12 +50,12 @@ OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<api-key>
 - Filter Datadog on `env:development` for local runs.
 - Local telemetry is billed. Leave the endpoint empty when unused or reduce `OTEL_TRACES_SAMPLING_RATIO`.
 
-## Datadog on the VPS
+## Datadog in Containers
 
-- API and worker export directly to the OTLP endpoint configured in `/opt/slidesage/.env`. Metrics use delta temporality.
-- Set `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, and `OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<api-key>,compute_stats=true` on the server. Keep credentials out of GitHub and the repository.
-- Service names default to `slidesage-api` and `slidesage-worker`. Compose sets `OTEL_SERVICE_VERSION` to the release SHA and the environment to `production`.
-- Recreate API and worker after changing telemetry credentials so they load the new environment. Keep `OTEL_LOGS_EXPORTER=otlp` for direct log intake, or `none` when logs are collected separately.
+- API and worker export directly to the US5 OTLP endpoint configured in the Worker variables. Metrics use delta temporality.
+- Upload `OTEL_EXPORTER_OTLP_HEADERS` as a separate Worker secret containing `dd-api-key=<api-key>,compute_stats=true`. The controller passes the endpoint and secret to both Containers only when both are present, preserving the application settings in `APP_ENV`. Keep credentials out of the repository.
+- Service names default to `slidesage-api` and `slidesage-worker`. The edge controller sets `OTEL_SERVICE_VERSION` to the Worker version ID and `NODE_ENV` to `production`.
+- Secret changes create a new Worker version. Verify that both Containers restart with the new configuration before treating the change as active. Keep `OTEL_LOGS_EXPORTER=otlp` for direct log intake, or `none` when logs are collected separately.
 - An empty endpoint disables export.
 
 ### Check ingestion
@@ -72,9 +73,9 @@ OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<api-key>
 ## Privacy settings
 
 - Settings has a Privacy section. The strictly necessary row is always on: request and error logs, panic records, the aggregate metrics above, and billing records. The metrics carry no user identity.
-- **Diagnostics** (`users.diagnostics_enabled`) controls traces. When it is off, `GET /auth/get-session` and `PUT /profile` set an HttpOnly `slidesage_diagnostics=off` cookie, because the tracing middleware runs before authentication. Turning it back on clears the cookie.
-- `DiagnosticsOptOut` wraps `Tracing` and marks requests that carry the cookie. The sampler drops their server span, so all child spans drop too. Generation jobs inherit the unsampled trace context, so worker and provider spans, including `GEN_AI_CAPTURE_CONTENT` payloads, are dropped as well.
-- Access logs still include `trace_id` and `span_id` for opted-out requests, but no spans are exported for them.
+- **Diagnostics** (`users.diagnostics_enabled`) controls trace sampling for browser requests carrying the HttpOnly `slidesage_diagnostics=off` cookie. The API syncs the cookie on sign-in, session reads, and privacy updates. Signing out or enabling diagnostics clears it.
+- The API reads the cookie before starting the server span. The sampler skips that trace, including worker and provider spans for generation jobs queued with its unsampled W3C context. Requests before the cookie is established, requests from clients that omit it, and previously queued jobs follow their existing sampling rules.
+- Request logs and aggregate metrics continue. An access log may carry a trace ID even when no spans were exported.
 - **Personalized ads** (`users.personalized_ads`) is covered in [Ads](ADS.md#personalization).
 
 ## Lifecycle

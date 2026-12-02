@@ -13,6 +13,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/go-webauthn/webauthn/webauthn"
 )
 
 var (
@@ -29,6 +31,9 @@ var emailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
 type Service struct {
 	config     Config
 	repository *Repository
+	// webAuthn is nil when no relying party ID can be derived; passkey
+	// endpoints then report that passkeys are unavailable.
+	webAuthn *webauthn.WebAuthn
 }
 
 func NewService(config Config) (*Service, error) {
@@ -39,7 +44,13 @@ func NewService(config Config) (*Service, error) {
 	if config.SecureCookies && (len(config.AuthSecret) < 32 || strings.HasPrefix(config.AuthSecret, "replace-") || strings.HasPrefix(config.AuthSecret, "your-")) {
 		return nil, errors.New("AUTH_SECRET must be a non-placeholder value of at least 32 characters")
 	}
-	return &Service{config: config, repository: NewRepository(config.Database)}, nil
+	service := &Service{config: config, repository: NewRepository(config.Database)}
+	if webAuthn, err := newWebAuthn(config); err == nil {
+		service.webAuthn = webAuthn
+	} else if !errors.Is(err, ErrPasskeysUnavailable) {
+		return nil, fmt.Errorf("configure passkeys: %w", err)
+	}
+	return service, nil
 }
 
 func (service *Service) SignUp(ctx context.Context, name, email, password string) (User, error) {
@@ -73,7 +84,7 @@ func (service *Service) SignUp(ctx context.Context, name, email, password string
 	if err != nil {
 		return User{}, err
 	}
-	user := User{ID: userID, Name: name, Email: email, SlideTokens: signupPoints, DiagnosticsEnabled: true, PersonalizedAds: true, CreatedAt: now, UpdatedAt: now}
+	user := User{ID: userID, Name: name, Email: email, SlideTokens: signupPoints, ShowAdRewards: true, DiagnosticsEnabled: true, PersonalizedAds: true, CreatedAt: now, UpdatedAt: now}
 	if err := service.repository.CreateUserWithCredential(ctx, user, accountID, hash); err != nil {
 		return User{}, err
 	}
@@ -404,8 +415,11 @@ func (service *Service) UpdateLandingPage(ctx context.Context, userID, landingPa
 	return service.repository.UpdateLandingPage(ctx, userID, landingPage)
 }
 
-// UpdatePrivacy records which optional telemetry the user allows. A nil choice
-// stays as it was.
+// UpdateShowAdRewards turns the purchase page's rewarded ads offer on or off.
+func (service *Service) UpdateShowAdRewards(ctx context.Context, userID string, show bool) (User, error) {
+	return service.repository.UpdateShowAdRewards(ctx, userID, show)
+}
+
 func (service *Service) UpdatePrivacy(ctx context.Context, userID string, diagnosticsEnabled, personalizedAds *bool) (User, error) {
 	return service.repository.UpdatePrivacy(ctx, userID, diagnosticsEnabled, personalizedAds)
 }

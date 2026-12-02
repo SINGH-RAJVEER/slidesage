@@ -21,7 +21,7 @@
 | Method | Path | Body | Purpose |
 | --- | --- | --- | --- |
 | `GET` | `/profile` | None | Current profile |
-| `PUT` | `/profile` | `name`, `email`, `currentPassword`, `newPassword`, `landingPage`, `diagnosticsEnabled`, `personalizedAds` | Update profile or preferences |
+| `PUT` | `/profile` | `name`, `email`, `currentPassword`, `newPassword`, `landingPage`, `showAdRewards`, `diagnosticsEnabled`, `personalizedAds` | Update profile or preferences |
 | `POST` | `/profile/email/verify` | `email`, `otp` | Complete email change |
 | `POST` | `/profile/avatar` | `imageUrl` | Set avatar URL |
 | `POST` | `/profile/avatar/upload` | Multipart `file` | Upload avatar |
@@ -32,7 +32,9 @@
 - Avatar URLs must be HTTPS, at most 2,048 characters, and contain no embedded credentials or control characters.
 - Avatar uploads accept PNG, JPEG, WebP, and GIF up to 800 KB and replace the previous image.
 - `landingPage` accepts `generate`, `presentations`, or `landing`, defaults to `generate`, updates independently, and appears in profile/session responses.
-- `diagnosticsEnabled` and `personalizedAds` are booleans that default to true. Either or both can change in one request, but not together with other fields. See [Privacy settings](OBSERVABILITY.md#privacy-settings).
+- `showAdRewards` is a boolean that defaults to true, updates independently, and appears in profile/session responses. Setting it to false hides the rewarded ad offer on the purchase page.
+
+- `diagnosticsEnabled` and `personalizedAds` default to true. Send either or both in a dedicated profile update. See [Privacy settings](OBSERVABILITY.md#privacy-settings).
 
 ## Presentations
 
@@ -69,7 +71,7 @@ Owner authentication is required except for `/shared` routes:
 - Retry uses `retry_presentation_id` for an owned failed deck and reuses that row.
 - Request fields use snake case, except nested research options documented below.
 - Missing `CARD_CONVERTER_URL` returns `503` before reserving points; research previews remain available.
-- Documents use versioned cards in PostgreSQL JSONB. Stored images require `PRESENTATION_STORAGE_DIR`; text-only documents do not.
+- Documents use versioned cards in PostgreSQL JSONB. Stored images require `OBJECT_STORAGE_URL` and its token in Containers, or `PRESENTATION_STORAGE_DIR` locally; text-only documents do not.
 - Editing, outlines, photos, shares, and export contracts are in [Card documents](CARD_DOCUMENTS.md).
 - List pagination uses `limit` from 1 to 100, default 20, and non-negative `offset`, default 0, bounded by JavaScript's maximum safe integer. Responses include `presentations`, `total`, `limit`, `offset`, and `has_more`.
 - Summaries expose `generating`, `ready`, or `failed` status and `has_research`. Failed decks retain `failure.retry` settings for recovery, including the approved outline as `plan` when the job had one.
@@ -124,6 +126,9 @@ Owner authentication is required except for `/shared` routes:
 | `POST` | `/billing/checkout` | User | Create Razorpay order |
 | `POST` | `/billing/verify` | User | Verify captured payment and credit points |
 | `POST` | `/billing/webhook` | Signature | Process `payment.captured` |
+| `GET` | `/rewards/ads` | User | Ad reward status: `enabled`, `ad_unit`, `eligible`, `reason`, points and views left, `next_available_at` |
+| `POST` | `/rewards/ads/sessions` | User | Open a session for one rewarded ad view; `403` ineligible, `429` capped or cooling down |
+| `POST` | `/rewards/ads/sessions/:id/claim` | User | Credit a watched view once; `409` before the minimum watch time, `410` expired. See [Ad rewards](AD_REWARDS.md) |
 
 | Plan | Points | INR price |
 | --- | --- | --- |
