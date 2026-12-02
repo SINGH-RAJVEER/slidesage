@@ -54,7 +54,7 @@ CORS_ORIGINS=https://slidesage.app,https://www.slidesage.app
 ## Passkeys
 
 - Sign in with an existing method and open Profile → Passkeys to create a passkey. Give it a name so you can recognize it later. Each account can store up to 20 passkeys.
-- Choose **Sign in with a passkey** on the sign-in page. The browser can find the saved credential without an email address. The device verifies you with a screen lock, PIN, or biometrics.
+- Choose **Sign in with a passkey** below the “or” divider on the sign-in page. The browser can find the saved credential without an email address. The device verifies you with a screen lock, PIN, or biometrics.
 - Removing a passkey in Profile prevents future sign-ins with that credential. The device or password manager may still list its copy until you remove it there.
 - Both options endpoints return `{ challengeId, options }`. Send `challengeId` and the serialized WebAuthn `credential` in the finish request. Registration accepts an optional `name`. Sign-in accepts optional `rememberMe` and uses the same JWT cookie as other sign-in methods.
 - Migration 42 adds the credential and challenge tables. Challenges expire after five minutes and each finish request consumes its challenge once. The API verifies the frontend origin, the relying party ID, and user verification in both ceremonies.

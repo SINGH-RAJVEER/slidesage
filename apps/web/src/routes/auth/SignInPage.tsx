@@ -261,16 +261,6 @@ export default function SignInPage() {
 							>
 								{submitting ? "Checking..." : "Continue"}
 							</Button>
-							{canUsePasskey ? (
-								<Button
-									type="button"
-									onClick={handlePasskeySignIn}
-									className={secondaryButtonClassName}
-									disabled={submitting}
-								>
-									Sign in with a passkey
-								</Button>
-							) : null}
 						</form>
 					) : null}
 
@@ -355,6 +345,16 @@ export default function SignInPage() {
 					</div>
 
 					<div className={step === "email" ? "space-y-3" : "hidden"}>
+						{step === "email" && canUsePasskey ? (
+							<Button
+								type="button"
+								onClick={handlePasskeySignIn}
+								className={secondaryButtonClassName}
+								disabled={submitting}
+							>
+								Sign in with a passkey
+							</Button>
+						) : null}
 						<button
 							type="button"
 							onClick={handleGoogleSignIn}
