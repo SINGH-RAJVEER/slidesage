@@ -11,6 +11,8 @@ export interface SessionUser {
 	landingPage?: LandingPage;
 	/** Whether the purchase page offers rewarded ads; absent means yes. */
 	showAdRewards?: boolean;
+	diagnosticsEnabled?: boolean;
+	personalizedAds?: boolean;
 	createdAt: string;
 	updatedAt: string;
 }

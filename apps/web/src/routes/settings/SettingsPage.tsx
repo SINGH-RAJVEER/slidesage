@@ -2,6 +2,7 @@ import Header from "../../app/Header";
 import { AdRewardsPreference } from "./AdRewardsPreference";
 import { AISettings } from "./AISettings";
 import { LandingPreference } from "./LandingPreference";
+import { PrivacySettings } from "./PrivacySettings";
 
 export default function SettingsPage() {
 	return (
@@ -13,6 +14,9 @@ export default function SettingsPage() {
 					<AdRewardsPreference />
 					<div className="border-t border-white/10 pt-10">
 						<AISettings />
+					</div>
+					<div className="border-t border-white/10 pt-10">
+						<PrivacySettings />
 					</div>
 				</div>
 			</main>

@@ -89,6 +89,7 @@ func (service *Service) socialCallbackHandler(writer http.ResponseWriter, reques
 		return
 	}
 	service.setJWTCookie(writer, session)
+	service.syncDiagnosticsCookie(writer, request, user.DiagnosticsEnabled)
 	http.Redirect(writer, request, state.CallbackURL, http.StatusFound)
 }
 

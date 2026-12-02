@@ -464,6 +464,7 @@ func (service *Service) passkeySignInHandler(writer http.ResponseWriter, request
 	}
 	persistent := body.RememberMe == nil || *body.RememberMe
 	service.setJWTCookieWithPersistence(writer, session, persistent)
+	service.syncDiagnosticsCookie(writer, request, user.DiagnosticsEnabled)
 	writeJSON(writer, http.StatusOK, map[string]any{"token": session.Token, "user": user})
 }
 

@@ -70,6 +70,14 @@ OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<api-key>
 - Missing data: inspect exporter logs. `403` usually means incorrect credentials or site; protocol errors require `http/protobuf`.
 - Datadog may return `202 Accepted`; Go exporters can report it as an error despite accepted traces.
 
+## Privacy settings
+
+- Settings has a Privacy section. The strictly necessary row is always on: request and error logs, panic records, the aggregate metrics above, and billing records. The metrics carry no user identity.
+- **Diagnostics** (`users.diagnostics_enabled`) controls trace sampling for browser requests carrying the HttpOnly `slidesage_diagnostics=off` cookie. The API syncs the cookie on sign-in, session reads, and privacy updates. Signing out or enabling diagnostics clears it.
+- The API reads the cookie before starting the server span. The sampler skips that trace, including worker and provider spans for generation jobs queued with its unsampled W3C context. Requests before the cookie is established, requests from clients that omit it, and previously queued jobs follow their existing sampling rules.
+- Request logs and aggregate metrics continue. An access log may carry a trace ID even when no spans were exported.
+- **Personalized ads** (`users.personalized_ads`) is covered in [Ads](ADS.md#personalization).
+
 ## Lifecycle
 
 - `observability.Setup` installs trace, metric, log, and W3C propagation providers.

@@ -14,9 +14,11 @@ type User struct {
 	SlideTokens   float64 `json:"slideTokens"`
 	LandingPage   string  `json:"landingPage"`
 	// ShowAdRewards is whether the purchase page offers rewarded ads for points.
-	ShowAdRewards bool      `json:"showAdRewards"`
-	CreatedAt     time.Time `json:"createdAt"`
-	UpdatedAt     time.Time `json:"updatedAt"`
+	ShowAdRewards      bool      `json:"showAdRewards"`
+	DiagnosticsEnabled bool      `json:"diagnosticsEnabled"`
+	PersonalizedAds    bool      `json:"personalizedAds"`
+	CreatedAt          time.Time `json:"createdAt"`
+	UpdatedAt          time.Time `json:"updatedAt"`
 }
 
 type JWTAuth struct {

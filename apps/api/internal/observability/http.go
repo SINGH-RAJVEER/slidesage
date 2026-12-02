@@ -21,9 +21,11 @@ import (
 // Middleware wraps an HTTP handler with the full observability stack:
 // W3C trace-context extraction, a server span per request, RED metrics, an
 // access log line, and panic recovery that records the panic on the span.
-// Tracing is outermost so recovery can record panics on the active server span.
+// DiagnosticsOptOut wraps tracing so users who turned diagnostics off are not
+// traced. Tracing is otherwise outermost so recovery can record panics on the
+// active server span.
 func Middleware(next http.Handler) http.Handler {
-	return Tracing(RequestLogging(Metrics(Recovery(next))))
+	return DiagnosticsOptOut(Tracing(RequestLogging(Metrics(Recovery(next)))))
 }
 
 // Tracing adds OpenTelemetry server spans using the standard otelhttp
