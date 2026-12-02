@@ -44,7 +44,7 @@ afterAll(() => {
 	globalThis.MutationObserver = RealMutationObserver;
 });
 
-const config = { clientId: "ca-pub-1234567890123456", slots: { generate: "1234567890" } };
+const config = { clientId: "ca-pub-1234567890123456", slots: { marketplace: "1234567890" } };
 const Link = ({ to, className, children }: AdLinkProps) => (
 	<a href={to} className={className}>
 		{children}
@@ -54,7 +54,7 @@ const Link = ({ to, className, children }: AdLinkProps) => (
 function renderSlot(props: { config?: typeof config | null; answerTimeoutMs?: number } = {}) {
 	return render(
 		<AdSlot
-			placement="generate"
+			placement="marketplace"
 			height={90}
 			maxWidth={728}
 			purchaseHref="/purchase"
