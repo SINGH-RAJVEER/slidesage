@@ -46,12 +46,7 @@ func (sender ResendEmailSender) SendOTP(ctx context.Context, email, code, purpos
 	if strings.TrimSpace(sender.APIKey) == "" {
 		return fmt.Errorf("%w: email service is not configured", ErrEmailDelivery)
 	}
-	subject := "Verify your Slide Sage email"
-	if purpose == "forget-password" {
-		subject = "Set or reset your Slide Sage password"
-	} else if purpose == "sign-in" {
-		subject = "Your Slide Sage sign-in code"
-	}
+	message := otpMessage(email, code, purpose, name)
 	from := strings.TrimSpace(sender.From)
 	if from == "" {
 		from = "onboarding@resend.dev"
@@ -64,9 +59,10 @@ func (sender ResendEmailSender) SendOTP(ctx context.Context, email, code, purpos
 	}
 	payload, err := json.Marshal(map[string]string{
 		"from":    from,
-		"to":      email,
-		"subject": subject,
-		"html":    fmt.Sprintf("<p>Hello %s,</p><p>Your Slide Sage verification code is <strong>%s</strong>.</p><p>This code expires in 15 minutes.</p>", htmlEscape(name), code),
+		"to":      message.To,
+		"subject": message.Subject,
+		"html":    message.HTML,
+		"text":    message.Text,
 	})
 	if err != nil {
 		return err
@@ -102,6 +98,77 @@ func (sender ResendEmailSender) SendOTP(ctx context.Context, email, code, purpos
 		return fmt.Errorf("%w: resend returned %d (%s)", ErrEmailDelivery, response.StatusCode, detail)
 	}
 	return nil
+}
+
+// CloudflareEmailSender posts to the edge Worker's /__email route, which sends
+// through the Cloudflare Email Service binding from a sender the Worker fixes.
+type CloudflareEmailSender struct {
+	URL        string
+	Token      string
+	HTTPClient *http.Client
+}
+
+func (sender CloudflareEmailSender) SendOTP(ctx context.Context, email, code, purpose, name string) error {
+	if strings.TrimSpace(sender.URL) == "" || strings.TrimSpace(sender.Token) == "" {
+		return fmt.Errorf("%w: email service is not configured", ErrEmailDelivery)
+	}
+	payload, err := json.Marshal(otpMessage(email, code, purpose, name))
+	if err != nil {
+		return err
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodPost, sender.URL, bytes.NewReader(payload))
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrEmailDelivery, err)
+	}
+	request.Header.Set("Authorization", "Bearer "+sender.Token)
+	request.Header.Set("Content-Type", "application/json")
+	client := sender.HTTPClient
+	if client == nil {
+		client = &http.Client{Timeout: 10 * time.Second}
+	}
+	response, err := client.Do(request)
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrEmailDelivery, err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
+		var providerError struct {
+			Code    string `json:"code"`
+			Message string `json:"message"`
+		}
+		_ = json.NewDecoder(io.LimitReader(response.Body, 64*1024)).Decode(&providerError)
+		detail := strings.TrimSpace(providerError.Message)
+		if providerError.Code != "" {
+			detail = providerError.Code + ": " + detail
+		}
+		if detail == "" {
+			detail = http.StatusText(response.StatusCode)
+		}
+		return fmt.Errorf("%w: cloudflare email returned %d (%s)", ErrEmailDelivery, response.StatusCode, detail)
+	}
+	return nil
+}
+
+type emailMessage struct {
+	To      string `json:"to"`
+	Subject string `json:"subject"`
+	HTML    string `json:"html"`
+	Text    string `json:"text"`
+}
+
+func otpMessage(email, code, purpose, name string) emailMessage {
+	subject := "Verify your Slide Sage email"
+	if purpose == "forget-password" {
+		subject = "Set or reset your Slide Sage password"
+	} else if purpose == "sign-in" {
+		subject = "Your Slide Sage sign-in code"
+	}
+	return emailMessage{
+		To:      email,
+		Subject: subject,
+		HTML:    fmt.Sprintf("<p>Hello %s,</p><p>Your Slide Sage verification code is <strong>%s</strong>.</p><p>This code expires in 15 minutes.</p>", htmlEscape(name), code),
+		Text:    fmt.Sprintf("Hello %s,\n\nYour Slide Sage verification code is %s.\n\nThis code expires in 15 minutes.\n", name, code),
+	}
 }
 
 func htmlEscape(value string) string {

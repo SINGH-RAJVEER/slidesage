@@ -86,10 +86,7 @@ func main() {
 		TrustedOrigins:  splitList(env("BETTER_AUTH_TRUSTED_ORIGINS", env("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"))),
 		WebAuthnRPID:    os.Getenv("WEBAUTHN_RP_ID"),
 		WebAuthnOrigins: splitList(os.Getenv("WEBAUTHN_RP_ORIGINS")),
-		EmailSender: auth.ResendEmailSender{
-			APIKey: os.Getenv("RESEND_API_KEY"),
-			From:   os.Getenv("RESEND_FROM_EMAIL"),
-		},
+		EmailSender:     emailSender(),
 	})
 	if err != nil {
 		fatal(logger, err)
@@ -229,6 +226,20 @@ func envInt(name string, fallback int) int {
 	}
 	return value
 }
+
+// The edge Worker injects the gateway settings once EMAIL_GATEWAY_TOKEN is a
+// Worker secret. Until then, and outside Cloudflare, Resend stays in use.
+func emailSender() auth.EmailSender {
+	url, token := os.Getenv("EMAIL_GATEWAY_URL"), os.Getenv("EMAIL_GATEWAY_TOKEN")
+	if url != "" && token != "" {
+		return auth.CloudflareEmailSender{URL: url, Token: token}
+	}
+	return auth.ResendEmailSender{
+		APIKey: os.Getenv("RESEND_API_KEY"),
+		From:   os.Getenv("RESEND_FROM_EMAIL"),
+	}
+}
+
 func splitList(value string) []string {
 	values := []string{}
 	for _, item := range strings.Split(value, ",") {

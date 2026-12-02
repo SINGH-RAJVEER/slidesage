@@ -95,15 +95,18 @@
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `RESEND_API_KEY` | Production email | None | Sends verification and password-reset OTPs |
+| `EMAIL_GATEWAY_URL` | Production email | None | Edge Worker email route, `https://api.slidesage.app/__email`. The Worker passes it to Containers only when `EMAIL_GATEWAY_TOKEN` is set |
+| `EMAIL_GATEWAY_TOKEN` | Production email | None | Worker secret of at least 32 characters that authorizes Containers to send through Cloudflare Email Service |
+| `RESEND_API_KEY` | Fallback email | None | Sends OTPs through Resend when the gateway settings are absent, such as in local development |
 | `RESEND_FROM_EMAIL` | No | `onboarding@resend.dev` | Sender address on a Resend-verified domain; prefer plain `email@example.com` syntax because some dotenv loaders preserve quotes |
-| `EMAIL_DELIVERY_TIMEOUT_MS` | No | `10000` | Maximum wait for Resend to accept an OTP email |
+| `EMAIL_DELIVERY_TIMEOUT_MS` | No | `10000` | Maximum wait for the provider to accept an OTP email |
 | `GOOGLE_CLIENT_ID` | For Google OAuth | None | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | For Google OAuth | None | Google OAuth client secret |
 | `GITHUB_CLIENT_ID` | For GitHub OAuth | None | GitHub OAuth client ID |
 | `GITHUB_CLIENT_SECRET` | For GitHub OAuth | None | GitHub OAuth client secret |
 
-- Development without a Resend key skips delivery and never logs OTPs. Production delivery failures return `503`.
+- The API sends through Cloudflare Email Service when both gateway settings are present, and otherwise through Resend. The Worker sets the sender from its `EMAIL_FROM_ADDRESS` and `EMAIL_FROM_NAME` vars, so `RESEND_FROM_EMAIL` does not apply to Cloudflare delivery.
+- Without either provider configured, OTP requests return `503`, in development too; OTPs are never logged. Configure Resend locally to receive codes.
 - OAuth callbacks use `${BASE_URL}/auth/callback/google` and `${BASE_URL}/auth/callback/github`.
 - The Container controller sets `BASE_URL=https://api.slidesage.app` explicitly.
 - See [Authentication](AUTH_API.md) for cookie and email behavior.
