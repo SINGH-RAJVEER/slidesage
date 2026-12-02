@@ -58,7 +58,7 @@ func Setup(ctx context.Context, config Config) (*Telemetry, error) {
 	if !config.TracesDisabled {
 		providerOptions := []sdktrace.TracerProviderOption{
 			sdktrace.WithResource(telemetryResource),
-			sdktrace.WithSampler(sdktrace.ParentBased(sdktrace.TraceIDRatioBased(config.SamplingRatio))),
+			sdktrace.WithSampler(optOutSampler{next: sdktrace.ParentBased(sdktrace.TraceIDRatioBased(config.SamplingRatio))}),
 		}
 		if config.Endpoint != "" {
 			traceExporter, err := telemetry.newTraceExporter(ctx)

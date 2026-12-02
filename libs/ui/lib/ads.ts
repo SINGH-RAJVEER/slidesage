@@ -73,7 +73,7 @@ export function isAdEligible(slideTokens: number | null | undefined): boolean {
 
 declare global {
 	interface Window {
-		adsbygoogle?: unknown[];
+		adsbygoogle?: unknown[] & { requestNonPersonalizedAds?: 0 | 1 };
 	}
 }
 
@@ -97,8 +97,13 @@ export function loadAdScript(clientId: string): Promise<void> {
 	return scriptLoad;
 }
 
-/** Asks AdSense to fill the next unfilled ad unit on the page. */
-export function requestAd() {
+/**
+ * Asks AdSense to fill the next unfilled ad unit on the page. Without
+ * personalization AdSense serves contextual ads instead of ones based on the
+ * reader's browsing.
+ */
+export function requestAd(personalized = true) {
 	window.adsbygoogle = window.adsbygoogle ?? [];
+	window.adsbygoogle.requestNonPersonalizedAds = personalized ? 0 : 1;
 	window.adsbygoogle.push({});
 }

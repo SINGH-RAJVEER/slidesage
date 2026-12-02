@@ -16,7 +16,7 @@ Public Pages build values are declared in root `wrangler.jsonc`, including the p
 
 Migration 42 creates the tables for passkey registration and sign-in. See [Passkeys](AUTH_API.md#passkeys) for relying party and origin configuration.
 
-Configure the `cloudflare-production` GitHub environment with secret `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID`. Restrict it to protected `main`. The account needs Workers Paid, Containers, Durable Objects, and enabled R2. Runtime secrets are uploaded directly with Wrangler; the workflow token is never included in an application image.
+Configure the `cloudflare-production` GitHub environment with secrets `CLOUDFLARE_API_TOKEN` and `NEON_DIRECT_DATABASE_URL` and variable `CLOUDFLARE_ACCOUNT_ID`. Use the direct, non-pooled Neon endpoint with `sslmode=verify-full`. Restrict it to protected `main`. The account needs Workers Paid, Containers, Durable Objects, and enabled R2. Runtime secrets are uploaded directly with Wrangler; the workflow token is never included in an application image.
 
 ```bash
 bun install --frozen-lockfile
@@ -30,6 +30,6 @@ Local manual deployment is `just deploy-backend`, after the same prerequisites. 
 
 ## Schema changes and rollback
 
-Database migrations remain an explicit operation against Neon. `infra/migrate.sh /absolute/path/to/migrate /path/to/database-url` reads the direct-host URL from a private file and runs the compiled migration binary; create a Neon restore branch first. Apply backward-compatible schema changes before merging code that requires them. Incompatible changes require a planned maintenance window with application writers stopped before the migration and merge. Automatic Container startup never races to migrate the schema.
+The workflow runs Goose and River migrations while the current API and worker are still live. Keep automatic migrations backward-compatible with both. Stage incompatible changes across releases or pause application writers during a planned maintenance window. The workflow serializes releases, so coordinate any manual migrations separately. Earlier migrations can commit before a later one fails. Check the schema and use a reviewed repair or Neon point-in-time restore before retrying. For a manual migration, `infra/migrate.sh /absolute/path/to/migrate /path/to/database-url` reads the direct Neon URL from a private file. API and worker startup leave schema changes to the migrator.
 
 A release is qualified only after public API health, cookie auth from Pages, outline and worker generation, progress streaming, image persistence after container replacement, and PPTX export pass. A green workflow alone does not prove those paths. Container updates drain the old role before starting its replacement; River jobs can resume through PostgreSQL after interruption. A rollback must use code compatible with the database schema and preserve R2 images created since cutover.

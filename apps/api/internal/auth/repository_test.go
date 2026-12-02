@@ -79,3 +79,25 @@ func TestShowAdRewardsDefaultsOnAndUpdates(t *testing.T) {
 		t.Fatalf("updated user = %+v, %v", updated, err)
 	}
 }
+
+func TestUpdatePrivacyKeepsUnspecifiedPreferences(t *testing.T) {
+	service, database := passkeyTestService(t)
+	ctx := t.Context()
+	const userID = "privacy-user"
+	if _, err := database.ExecContext(ctx, `INSERT INTO users (id, name, email) VALUES ($1, 'Privacy User', 'privacy@example.test')`, userID); err != nil {
+		t.Fatal(err)
+	}
+	user, err := service.repository.UserByID(ctx, userID)
+	if err != nil || !user.DiagnosticsEnabled || !user.PersonalizedAds || !user.ShowAdRewards {
+		t.Fatalf("new user preferences = %+v, err = %v", user, err)
+	}
+	disabled := false
+	user, err = service.UpdatePrivacy(ctx, userID, &disabled, nil)
+	if err != nil || user.DiagnosticsEnabled || !user.PersonalizedAds || !user.ShowAdRewards {
+		t.Fatalf("preferences after diagnostics opt-out = %+v, err = %v", user, err)
+	}
+	user, err = service.UpdatePrivacy(ctx, userID, nil, &disabled)
+	if err != nil || user.DiagnosticsEnabled || user.PersonalizedAds || !user.ShowAdRewards {
+		t.Fatalf("preferences after personalization opt-out = %+v, err = %v", user, err)
+	}
+}

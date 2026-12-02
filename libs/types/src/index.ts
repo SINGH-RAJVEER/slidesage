@@ -152,6 +152,8 @@ export interface UserProfile {
 	slideTokens: number;
 	landingPage: LandingPage;
 	showAdRewards: boolean;
+	diagnosticsEnabled: boolean;
+	personalizedAds: boolean;
 	createdAt: string;
 }
 
@@ -168,6 +170,8 @@ export interface UpdateProfileRequest {
 	newPassword?: string;
 	landingPage?: LandingPage;
 	showAdRewards?: boolean;
+	diagnosticsEnabled?: boolean;
+	personalizedAds?: boolean;
 }
 
 export interface UpdateAvatarRequest {
