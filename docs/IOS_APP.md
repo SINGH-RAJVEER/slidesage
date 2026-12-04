@@ -8,6 +8,7 @@
 | Path | Contents |
 | --- | --- |
 | `apps/ios/project.json` | XcodeGen spec. The `.xcodeproj` is generated from it and not committed |
+| `apps/ios/Package.swift`, `apps/ios/xtool.yml` | The same app as a SwiftPM package, for building on Linux with xtool |
 | `apps/ios/Config/*.xcconfig` | Per-configuration API origin and optional local overrides |
 | `apps/ios/SlideSage` | The app target: session state, sign-in, library, and the card renderer |
 | `apps/ios/SlideSageKit` | A Swift package with no UI: card document models, API client, themes, and token storage |
@@ -15,7 +16,7 @@
 - `SlideSageKit` uses Foundation only, apart from the Keychain store, so its tests also run on Linux with a Swift toolchain.
 - The spec is JSON rather than YAML so it can keep tab indentation. XcodeGen picks its parser from the file extension.
 
-## Setup
+## Setup on a Mac
 
 1. On a Mac with Xcode 16 or later, install XcodeGen: `brew install xcodegen`.
 2. From `apps/ios`, run `xcodegen generate --spec project.json`. Re-run it after adding, moving, or removing files.
@@ -32,6 +33,21 @@ SLIDESAGE_API_BASE_URL = http:/$()/192.168.1.20:8000
 
 - `$()` keeps xcconfig from reading `//` as a comment.
 - Info.plist allows plain HTTP only to local network addresses (`NSAllowsLocalNetworking`).
+
+## Setup on Linux with xtool
+
+[xtool](https://xtool.sh) builds the app on Linux and installs it on a USB-connected iPhone. It is a third-party tool that uses Apple's private sign-in APIs, and Apple licenses the iOS SDK for Apple hardware only.
+
+1. Download `Xcode.xip` from <https://developer.apple.com/download/all/?q=Xcode> while signed in with your Apple ID.
+2. Install the iOS SDK from it: `nix shell nixpkgs#xtool -c xtool sdk install ~/Downloads/Xcode_<version>.xip`. Check with `xtool sdk status`.
+3. Sign in with your Apple ID in your own terminal: `nix shell nixpkgs#xtool -c xtool auth login --mode password`. It asks for your password and a two-factor code. A free Apple ID works.
+4. Turn on Developer Mode on the iPhone, connect it by USB, and tap Trust. NixOS needs `services.usbmuxd.enable = true`.
+5. From `apps/ios`, run `nix shell nixpkgs#xtool -c xtool dev`. The first build compiles the SDK modules and takes several minutes.
+6. On first launch, trust your Apple ID under Settings, General, VPN & Device Management.
+
+- xtool reads the extra Info.plist keys from `Config/xtool-Info.plist`. It points at production, because a phone cannot reach `localhost`. To use a local API, change `SlideSageAPIBaseURL` to this machine's LAN address.
+- With a free Apple ID, xtool prefixes the bundle ID and the install expires after 7 days. Run `xtool dev` again to reinstall.
+- Build output goes to `apps/ios/xtool/`, which git ignores.
 
 ## Tests
 
