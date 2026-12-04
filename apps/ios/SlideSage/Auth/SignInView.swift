@@ -9,84 +9,151 @@ struct SignInView: View {
 		var id: Self { self }
 	}
 
+	private enum Field: Hashable {
+		case email, password, code
+	}
+
 	@Environment(AppModel.self) private var model
+	@FocusState private var focusedField: Field?
 	@State private var method = Method.password
 	@State private var email = ""
 	@State private var password = ""
 	@State private var code = ""
-	@State private var codeSent = false
+	@State private var codeRecipient: String?
 	@State private var working = false
 	@State private var message: String?
 
 	var body: some View {
-		NavigationStack {
-			Form {
-				Section {
+		ScrollView {
+			VStack(alignment: .leading, spacing: 24) {
+				header
+
+				VStack(alignment: .leading, spacing: 14) {
 					Picker("Sign in with", selection: $method) {
-						ForEach(Method.allCases) { Text($0.rawValue).tag($0) }
+						ForEach(Method.allCases) { method in
+							Text(method.rawValue).tag(method)
+						}
 					}
 					.pickerStyle(.segmented)
-					.listRowBackground(Color.clear)
-				}
+					.disabled(working)
 
-				Section {
-					TextField("Email", text: $email)
-						.textContentType(.username)
-						.keyboardType(.emailAddress)
-						.textInputAutocapitalization(.never)
-						.autocorrectionDisabled()
-					switch method {
-					case .password:
-						SecureField("Password", text: $password)
-							.textContentType(.password)
-					case .code:
-						if codeSent {
-							TextField("6-digit code", text: $code)
-								.textContentType(.oneTimeCode)
-								.keyboardType(.numberPad)
-						}
-					}
-				} footer: {
+					fields
+
 					if let message {
-						Text(message).foregroundStyle(.red)
+						Label(message, systemImage: "exclamationmark.circle")
+							.font(.subheadline)
+							.foregroundStyle(.red)
+					} else if let codeRecipient, codeSent {
+						Text("Code sent to \(codeRecipient).")
+							.font(.subheadline)
+							.foregroundStyle(.secondary)
 					}
-				}
 
-				Section {
 					Button(action: submit) {
-						HStack {
-							Text(buttonTitle)
-							if working {
-								Spacer()
-								ProgressView()
+						Text(buttonTitle)
+							.frame(maxWidth: .infinity, minHeight: 36)
+							.opacity(working ? 0 : 1)
+							.overlay {
+								if working {
+									ProgressView()
+										.accessibilityHidden(true)
+								}
 							}
-						}
 					}
+					.accessibilityLabel(buttonTitle)
+					.slideActionStyle(prominent: true)
 					.disabled(!canSubmit)
-					if method == .code, codeSent {
-						Button("Send a new code") { send() }
+
+					if codeSent {
+						Button("Send a new code", action: send)
+							.frame(maxWidth: .infinity)
 							.disabled(working)
 					}
 				}
 			}
-			.navigationTitle("SlideSage")
-			.onChange(of: method) {
-				message = nil
-				codeSent = false
-				code = ""
+			.frame(maxWidth: 420)
+			.padding(.horizontal, 24)
+			.padding(.vertical, 28)
+			.frame(maxWidth: .infinity)
+		}
+		.scrollDismissesKeyboard(.interactively)
+		.background { StudioBackdrop() }
+		.onChange(of: method) {
+			clearCode()
+		}
+		.onChange(of: trimmedEmail) {
+			clearCode()
+		}
+		.onChange(of: codeSent) { _, sent in
+			if sent { focusedField = .code }
+		}
+	}
+
+	private var header: some View {
+		VStack(alignment: .leading, spacing: 10) {
+			SlideStack()
+				.frame(width: 138, height: 138)
+				.frame(maxWidth: .infinity)
+			Text("SlideSage")
+				.font(.system(.largeTitle, design: .serif, weight: .bold))
+				.accessibilityAddTraits(.isHeader)
+			Text("Sign in to view your presentations.")
+				.font(.body)
+				.foregroundStyle(.secondary)
+		}
+	}
+
+	private var fields: some View {
+		VStack(spacing: 0) {
+			TextField("Email", text: $email)
+				.textContentType(.username)
+				.keyboardType(.emailAddress)
+				.textInputAutocapitalization(.never)
+				.autocorrectionDisabled()
+				.focused($focusedField, equals: .email)
+				.submitLabel(method == .password || codeSent ? .next : .go)
+				.onSubmit {
+					if method == .password {
+						focusedField = .password
+					} else if codeSent {
+						focusedField = .code
+					} else {
+						submit()
+					}
+				}
+				.padding(.vertical, 13)
+			Divider()
+
+			if method == .password {
+				SecureField("Password", text: $password)
+					.textContentType(.password)
+					.focused($focusedField, equals: .password)
+					.submitLabel(.go)
+					.onSubmit(submit)
+					.padding(.vertical, 13)
+				Divider()
+			} else if codeSent {
+				TextField("6-digit code", text: $code)
+					.textContentType(.oneTimeCode)
+					.keyboardType(.numberPad)
+					.focused($focusedField, equals: .code)
+					.padding(.vertical, 13)
+				Divider()
 			}
 		}
+		.disabled(working)
 	}
 
 	private var trimmedEmail: String {
 		email.trimmingCharacters(in: .whitespacesAndNewlines)
 	}
 
+	private var codeSent: Bool {
+		method == .code && codeRecipient == trimmedEmail
+	}
+
 	private var buttonTitle: String {
-		switch method {
-		case .password: "Sign in"
-		case .code: codeSent ? "Sign in" : "Email me a code"
-		}
+		method == .code && !codeSent ? "Email me a code" : "Sign in"
 	}
 
 	private var canSubmit: Bool {
@@ -97,24 +164,38 @@ struct SignInView: View {
 		}
 	}
 
+	private func clearCode() {
+		codeRecipient = nil
+		code = ""
+		message = nil
+	}
+
 	private func submit() {
+		guard canSubmit else { return }
 		if method == .code, !codeSent {
 			send()
 			return
 		}
+
+		let email = trimmedEmail
+		let credential = method == .password ? password : code
+		let method = method
+		focusedField = nil
 		run {
 			switch method {
-			case .password: try await model.signIn(email: trimmedEmail, password: password)
-			case .code: try await model.signIn(email: trimmedEmail, code: code)
+			case .password: try await model.signIn(email: email, password: credential)
+			case .code: try await model.signIn(email: email, code: credential)
 			}
 		}
 	}
 
 	private func send() {
+		guard !working else { return }
+		let email = trimmedEmail
 		run {
-			try await model.sendSignInCode(email: trimmedEmail)
-			codeSent = true
-			message = nil
+			try await model.sendSignInCode(email: email)
+			codeRecipient = email
+			code = ""
 		}
 	}
 

@@ -16,15 +16,21 @@ struct SlideSageApp: App {
 
 struct RootView: View {
 	@Environment(AppModel.self) private var model
+	@Environment(\.colorScheme) private var colorScheme
 
 	var body: some View {
-		switch model.state {
-		case .restoring:
-			ProgressView()
-		case .signedOut:
-			SignInView()
-		case .signedIn(let user):
-			LibraryView(user: user)
+		Group {
+			switch model.state {
+			case .restoring:
+				ProgressView()
+					.frame(maxWidth: .infinity, maxHeight: .infinity)
+					.background { StudioBackdrop() }
+			case .signedOut:
+				SignInView()
+			case .signedIn(let user):
+				LibraryView(user: user)
+			}
 		}
+		.tint(StudioPalette.tint(for: colorScheme))
 	}
 }

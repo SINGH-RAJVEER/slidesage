@@ -18,7 +18,7 @@
 
 ## Setup on a Mac
 
-1. On a Mac with Xcode 16 or later, install XcodeGen: `brew install xcodegen`.
+1. On a Mac with Xcode 26 or later, install XcodeGen: `brew install xcodegen`.
 2. From `apps/ios`, run `xcodegen generate --spec project.json`. Re-run it after adding, moving, or removing files.
 3. Open `SlideSage.xcodeproj` and run the `SlideSage` scheme.
 
@@ -38,7 +38,7 @@ SLIDESAGE_API_BASE_URL = http:/$()/192.168.1.20:8000
 
 [xtool](https://xtool.sh) builds the app on Linux and installs it on a USB-connected iPhone. It is a third-party tool that uses Apple's private sign-in APIs, and Apple licenses the iOS SDK for Apple hardware only.
 
-1. Download `Xcode.xip` from <https://developer.apple.com/download/all/?q=Xcode> while signed in with your Apple ID.
+1. Download an Xcode 26 or later `.xip` from <https://developer.apple.com/download/all/?q=Xcode> while signed in with your Apple ID.
 2. Install the iOS SDK from it: `nix shell nixpkgs#xtool -c xtool sdk install ~/Downloads/Xcode_<version>.xip`. Check with `xtool sdk status`.
 3. Sign in with your Apple ID in your own terminal: `nix shell nixpkgs#xtool -c xtool auth login --mode password`. It asks for your password and a two-factor code. A free Apple ID works.
 4. Turn on Developer Mode on the iPhone, connect it by USB, and tap Trust. NixOS needs `services.usbmuxd.enable = true`.
@@ -59,6 +59,12 @@ SLIDESAGE_API_BASE_URL = http:/$()/192.168.1.20:8000
 	- `Fixtures/widgets.json` covers charts, meters, tables, callouts, and layout and node types the app does not know.
 - `Sources/SlideSageKit/Resources/themes.json` is a copy of `apps/api/internal/cards/data/themes.json`. A test fails when they differ, so copy the file again after changing a theme in `libs/cards`.
 - CI does not run these tests yet, so the drift check only catches a stale copy when someone runs `swift test`.
+
+## Appearance and navigation
+
+- Build with the iOS 26 SDK or newer. The app uses native Liquid Glass for the navigation toolbar, sign-in action, and deck controls on iOS and iPadOS 26 and later. On versions 17 through 18 it uses standard buttons and materials.
+- The library puts the latest presentation first with a generated title cover, then lists recent decks. Pull down to refresh or use the retry button if a request fails.
+- Swipe or use the arrows in the reader to move between cards. A speaker-notes button appears when the current card has notes. The reader background picks up the deck theme.
 
 ## Sessions
 
