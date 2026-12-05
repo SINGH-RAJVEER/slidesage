@@ -1,0 +1,4 @@
+version: 1
+bundleID: app.slidesage.ios
+product: SlideSage
+infoPath: Config/xtool-Info.plist

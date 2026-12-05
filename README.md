@@ -16,6 +16,7 @@ SlideSage is a presentation builder with AI-assisted research and generation. Th
 apps/
 	api/        Go API, Goose migrations, repositories, and provider integrations
 	edge/       Cloudflare Container lifecycle and private R2 gateway
+	ios/        SwiftUI iOS app (early, read-only)
 	web/        React web application
 libs/
 	cards/      Card document schema and validation
@@ -45,4 +46,5 @@ Justfile        Common development commands
 - [Feedback and bug reports](docs/FEEDBACK.md)
 - [Ads](docs/ADS.md)
 - [Mobile UI](docs/MOBILE_UI.md)
+- [iOS app](docs/IOS_APP.md)
 - [Ad rewards](docs/AD_REWARDS.md)

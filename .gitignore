@@ -55,3 +55,16 @@ infra/.deployed-release
 apps/edge/.dev.vars
 apps/edge/.env
 infra/cloudflare/secrets.json
+
+# iOS: XcodeGen output, per-developer settings, and build products
+apps/ios/SlideSage.xcodeproj/
+apps/ios/Config/Info.plist
+apps/ios/Config/Local.xcconfig
+apps/ios/.build/
+apps/ios/.bsp/
+apps/ios/.swiftpm/
+apps/ios/xtool/
+apps/ios/SlideSageKit/.build/
+apps/ios/SlideSageKit/.swiftpm/
+xcuserdata/
+DerivedData/

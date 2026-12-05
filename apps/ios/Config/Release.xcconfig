@@ -1,0 +1,3 @@
+SLIDESAGE_API_BASE_URL = https:/$()/api.slidesage.app
+
+#include? "Local.xcconfig"
