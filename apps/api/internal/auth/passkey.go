@@ -16,6 +16,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/go-webauthn/webauthn/protocol"
+	"github.com/go-webauthn/webauthn/protocol/webauthncose"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/jackc/pgx/v5/pgconn"
 )
@@ -115,12 +116,21 @@ func (service *Service) BeginPasskeyRegistration(ctx context.Context, userID str
 	for _, credential := range user.credentials {
 		exclusions = append(exclusions, credential.Descriptor())
 	}
-	creation, session, err := webAuthn.BeginRegistration(
-		user,
+	options := []webauthn.RegistrationOption{
 		webauthn.WithResidentKeyRequirement(protocol.ResidentKeyRequirementRequired),
 		webauthn.WithConveyancePreference(protocol.PreferNoAttestation),
 		webauthn.WithExclusions(exclusions),
-	)
+	}
+	if service.config.WebAuthnPreferMLDSA {
+		parameters := []protocol.CredentialParameter{
+			{Type: protocol.PublicKeyCredentialType, Algorithm: webauthncose.AlgMLDSA44},
+			{Type: protocol.PublicKeyCredentialType, Algorithm: webauthncose.AlgMLDSA65},
+			{Type: protocol.PublicKeyCredentialType, Algorithm: webauthncose.AlgMLDSA87},
+		}
+		parameters = append(parameters, webauthn.CredentialParametersDefault()...)
+		options = append(options, webauthn.WithCredentialParameters(parameters))
+	}
+	creation, session, err := webAuthn.BeginRegistration(user, options...)
 	if err != nil {
 		return "", protocol.PublicKeyCredentialCreationOptions{}, err
 	}

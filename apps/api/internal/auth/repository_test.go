@@ -81,7 +81,7 @@ func TestShowAdRewardsDefaultsOnAndUpdates(t *testing.T) {
 }
 
 func TestUpdatePrivacyKeepsUnspecifiedPreferences(t *testing.T) {
-	service, database := passkeyTestService(t)
+	service, database := passkeyTestService(t, false)
 	ctx := t.Context()
 	const userID = "privacy-user"
 	if _, err := database.ExecContext(ctx, `INSERT INTO users (id, name, email) VALUES ($1, 'Privacy User', 'privacy@example.test')`, userID); err != nil {

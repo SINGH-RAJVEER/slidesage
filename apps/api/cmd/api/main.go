@@ -77,16 +77,17 @@ func main() {
 		cookieName, sameSite = "__Secure-slidesage_token", http.SameSiteNoneMode
 	}
 	service, err := auth.NewService(auth.Config{
-		Database:        database,
-		AuthSecret:      env("AUTH_SECRET", "slidesage-local-development-secret"),
-		CookieName:      cookieName,
-		SecureCookies:   secureCookies,
-		SameSite:        sameSite,
-		BaseURL:         baseURL,
-		TrustedOrigins:  splitList(env("BETTER_AUTH_TRUSTED_ORIGINS", env("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"))),
-		WebAuthnRPID:    os.Getenv("WEBAUTHN_RP_ID"),
-		WebAuthnOrigins: splitList(os.Getenv("WEBAUTHN_RP_ORIGINS")),
-		EmailSender:     emailSender(),
+		Database:            database,
+		AuthSecret:          env("AUTH_SECRET", "slidesage-local-development-secret"),
+		CookieName:          cookieName,
+		SecureCookies:       secureCookies,
+		SameSite:            sameSite,
+		BaseURL:             baseURL,
+		TrustedOrigins:      splitList(env("BETTER_AUTH_TRUSTED_ORIGINS", env("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"))),
+		WebAuthnRPID:        os.Getenv("WEBAUTHN_RP_ID"),
+		WebAuthnOrigins:     splitList(os.Getenv("WEBAUTHN_RP_ORIGINS")),
+		WebAuthnPreferMLDSA: os.Getenv("WEBAUTHN_PREFER_ML_DSA") == "true",
+		EmailSender:         emailSender(),
 	})
 	if err != nil {
 		fatal(logger, err)
