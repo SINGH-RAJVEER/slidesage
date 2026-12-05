@@ -60,6 +60,8 @@ CORS_ORIGINS=https://slidesage.app,https://www.slidesage.app
 - Migration 42 adds the credential and challenge tables. Challenges expire after five minutes and each finish request consumes its challenge once. The API verifies the frontend origin, the relying party ID, and user verification in both ceremonies.
 - Use `http://localhost:5173` locally. Production uses HTTPS and the frontend domain `slidesage.app` as the relying party ID. Keep that ID stable because enrolled passkeys are scoped to it. See [environment variables](ENVIRONMENT_VARIABLES.md) for the origin settings.
 
+Set `WEBAUTHN_PREFER_ML_DSA=true` on the API to offer ML-DSA-44, ML-DSA-65, and ML-DSA-87 ahead of the usual classical algorithms for new registrations. The browser and authenticator choose an algorithm they support from the list. Existing passkeys keep their original algorithm, so using ML-DSA requires enrolling a new credential on a compatible browser and authenticator. Turning the preference off restores the classical-only registration list. Passkeys enrolled while it was on can still sign in.
+
 ## Signing out in the browser
 
 - `AuthContext.signOut` immediately clears the local user, cached balance, and pending auth refreshes.

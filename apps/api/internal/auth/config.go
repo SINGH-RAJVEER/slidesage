@@ -33,7 +33,9 @@ type Config struct {
 	// WebAuthnOrigins are the frontend origins allowed to run passkey
 	// ceremonies. They default to TrustedOrigins.
 	WebAuthnOrigins []string
-	HTTPClient      *http.Client
+	// WebAuthnPreferMLDSA adds ML-DSA ahead of the classical registration algorithms.
+	WebAuthnPreferMLDSA bool
+	HTTPClient          *http.Client
 }
 
 type ResendEmailSender struct {

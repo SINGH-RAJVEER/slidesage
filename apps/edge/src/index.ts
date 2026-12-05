@@ -200,8 +200,13 @@ export class GenerationContainer extends AppContainer {
 
 export default {
 	async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+		const url = new URL(request.url);
+		if (url.hostname === "www.slidesage.app") {
+			return Response.redirect(`https://slidesage.app${url.pathname}${url.search}`, 308);
+		}
+
 		try {
-			const path = new URL(request.url).pathname;
+			const path = url.pathname;
 			if (path.startsWith("/__storage/"))
 				return await storage(request, env.OBJECTS, env.OBJECT_STORAGE_TOKEN);
 			if (path === "/__email")
