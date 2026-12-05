@@ -37,16 +37,16 @@ public struct APIClient: Sendable {
 	// MARK: Auth
 
 	public func signIn(email: String, password: String) async throws -> SignInResponse {
-		try await post("/auth/sign-in/email", body: ["email": .string(email), "password": .string(password), "rememberMe": .bool(true)])
+		try await post("/auth/sign-in/email", body: ["email": JSONValue.string(email), "password": .string(password), "rememberMe": .bool(true)])
 	}
 
 	/// Emails a one-time sign-in code.
 	public func sendSignInCode(email: String) async throws {
-		let _: Ignored = try await post("/auth/email-otp/send-verification-otp", body: ["email": .string(email), "type": .string("sign-in")])
+		let _: Ignored = try await post("/auth/email-otp/send-verification-otp", body: ["email": JSONValue.string(email), "type": .string("sign-in")])
 	}
 
 	public func signIn(email: String, code: String) async throws -> SignInResponse {
-		try await post("/auth/sign-in/email-otp", body: ["email": .string(email), "otp": .string(code), "rememberMe": .bool(true)])
+		try await post("/auth/sign-in/email-otp", body: ["email": JSONValue.string(email), "otp": .string(code), "rememberMe": .bool(true)])
 	}
 
 	/// The signed-in user, or `nil` when the stored token is missing or no longer valid.
@@ -74,6 +74,16 @@ public struct APIClient: Sendable {
 		try await send(request("GET", "/presentations/\(Self.escape(presentationID))/assets/\(Self.escape(assetID))"))
 	}
 
+	// MARK: Generation
+
+	public func generatePresentation(topic: String, slideCount: Int, jobID: UUID) async throws -> GenerationReceipt {
+		try await post("/presentation-jobs", body: GenerationRequest(topic: topic, slideCount: slideCount, jobID: jobID))
+	}
+
+	public func generationStatus(jobID: String) async throws -> GenerationStatus {
+		try await get("/generation-jobs/\(Self.escape(jobID))")
+	}
+
 	// MARK: Plumbing
 
 	private struct Ignored: Decodable {}
@@ -83,7 +93,7 @@ public struct APIClient: Sendable {
 		return try Self.decoder.decode(Response.self, from: data)
 	}
 
-	private func post<Response: Decodable>(_ path: String, body: [String: JSONValue]) async throws -> Response {
+	private func post<Response: Decodable>(_ path: String, body: some Encodable) async throws -> Response {
 		var request = request("POST", path)
 		request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 		request.httpBody = try JSONEncoder().encode(body)

@@ -123,3 +123,30 @@ final class APIClientTests: XCTestCase {
 		XCTAssertEqual(transport.requests.first?.url?.absoluteString, "https://api.example.test/presentations/p%2F1/document")
 	}
 }
+
+extension APIClientTests {
+	func testGenerationSubmitsStableJobIDAndReadsProgress() async throws {
+		let jobID = try XCTUnwrap(UUID(uuidString: "01234567-89ab-cdef-0123-456789abcdef"))
+		let transport = StubTransport([
+			(202, #"{"job_id":"job-1","presentation_id":"deck-1","status":"queued"}"#, [:]),
+			(200, #"{"id":"job-1","status":"running","progress":{"completed":2,"total":8}}"#, [:]),
+		])
+		let api = client(transport)
+		let receipt = try await api.generatePresentation(topic: "City heat", slideCount: 8, jobID: jobID)
+		let status = try await api.generationStatus(jobID: receipt.jobID)
+
+		XCTAssertEqual(receipt.presentationID, "deck-1")
+		XCTAssertEqual(status.status, "running")
+		XCTAssertEqual(status.progress.completed, 2)
+		XCTAssertEqual(status.progress.total, 8)
+		let submit = transport.requests[0]
+		XCTAssertEqual(submit.httpMethod, "POST")
+		XCTAssertEqual(submit.url?.path, "/presentation-jobs")
+		XCTAssertEqual(submit.value(forHTTPHeaderField: "Authorization"), "Bearer jwt")
+		let body = try JSONSerialization.jsonObject(with: XCTUnwrap(submit.httpBody)) as? [String: Any]
+		XCTAssertEqual(body?["topic"] as? String, "City heat")
+		XCTAssertEqual(body?["slide_count"] as? Int, 8)
+		XCTAssertEqual(body?["job_id"] as? String, jobID.uuidString)
+		XCTAssertEqual(transport.requests[1].url?.path, "/generation-jobs/job-1")
+	}
+}
