@@ -34,13 +34,16 @@ interface RoutePrefetch {
    reached after an action, never from a link a user hovers. */
 const ROUTE_PREFETCHES: Record<string, RoutePrefetch> = {
 	[ROUTES.landing]: { module: routeModules.landing },
+	[ROUTES.signIn]: { module: routeModules.signIn },
+	[ROUTES.signUp]: { module: routeModules.signUp },
+	[ROUTES.forgotPassword]: { module: routeModules.forgotPassword },
 	[ROUTES.generate]: { module: routeModules.generate },
 	[ROUTES.research]: { module: routeModules.research },
 	[ROUTES.marketplace]: { module: routeModules.marketplace },
 	[ROUTES.presentations]: { module: routeModules.presentations, data: prefetchLibrary },
 	[ROUTES.purchase]: { module: routeModules.purchase, data: prefetchBalance },
-	[ROUTES.profile]: { data: prefetchProfile },
-	[ROUTES.settings]: { data: prefetchAIConfiguration },
+	[ROUTES.profile]: { module: routeModules.profile, data: prefetchProfile },
+	[ROUTES.settings]: { module: routeModules.settings, data: prefetchAIConfiguration },
 };
 
 /** Loads a page's code and opening data before the user follows a link to it. */
