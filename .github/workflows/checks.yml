@@ -119,27 +119,12 @@
 					"run": "bun run --cwd apps/edge test"
 				},
 				{
-					"name": "Start API integration dependencies",
-					"if": "steps.scope.outputs.api == 'true'",
-					"shell": "bash",
-					"run": "set -euo pipefail\ndocker run -d --name slidesage-test-postgres \\\n\t-e POSTGRES_USER=slidesage -e POSTGRES_PASSWORD=slidesage -e POSTGRES_DB=slidesage \\\n\t-p 127.0.0.1:55439:5432 docker.io/pgvector/pgvector:pg17\ndocker run -d --name slidesage-test-valkey \\\n\t-p 127.0.0.1:56389:6379 docker.io/valkey/valkey:9.0-alpine \\\n\tvalkey-server --save '' --appendonly no\nready=false\nfor _ in {1..30}; do\n\tif docker exec slidesage-test-postgres pg_isready -h 127.0.0.1 -U slidesage -d slidesage \\\n\t\t&& docker exec slidesage-test-valkey valkey-cli ping; then\n\t\tready=true\n\t\tbreak\n\tfi\n\tsleep 1\ndone\ntest \"$ready\" = true\n"
-				},
-				{
-					"name": "Migrate the disposable integration database",
+					"name": "Run API integration tests",
 					"if": "steps.scope.outputs.api == 'true'",
 					"env": {
-						"DATABASE_URL": "postgresql://slidesage:slidesage@127.0.0.1:55439/slidesage"
+						"GOFLAGS": "-mod=readonly"
 					},
-					"run": "go run ./cmd/migrate\n",
-					"working-directory": "apps/api"
-				},
-				{
-					"if": "steps.scope.outputs.api == 'true'",
-					"env": {
-						"DATABASE_URL": "postgresql://slidesage:slidesage@127.0.0.1:55439/slidesage",
-						"TEST_VALKEY_ADDR": "127.0.0.1:56389"
-					},
-					"run": "go test -p 1 ./...\n",
+					"run": "go run ./cmd/test-integration",
 					"working-directory": "apps/api"
 				},
 				{

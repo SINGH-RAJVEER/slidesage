@@ -2,6 +2,8 @@
 
 Pull requests into protected `main` and `dev` run Bun type, lint, and formatting checks, card/UI/web tests, edge controller and storage tests, Go integration tests against a migrated disposable PostgreSQL/Valkey pair, Go vet, application builds, workflow validation, database Compose validation, and a Wrangler dry run that builds the Container images. JSON syntax in workflow files preserves tab indentation. Keep the required `test-and-build` and `infrastructure` checks.
 
+The API check runs `go run ./cmd/test-integration` from `apps/api`. Testcontainers uses the GitHub-hosted runner’s Docker engine to start and clean up PostgreSQL with pgvector and Valkey. The runner uses the same migration command as deployment. CI sets `GOFLAGS=-mod=readonly` for the runner, migrations, and tests so they use the checked-in module requirements.
+
 ## Frontend on Pages
 
 Cloudflare Pages owns the `slidesage` project's Git integration. Use the repository root, build command `bun install --frozen-lockfile && bun run build:web`, and output directory `apps/web/dist`. The root `wrangler.jsonc` declares that output. Set `BUN_VERSION=1.4.5` in Pages and ensure the build image has Node.js 24 for tooling. `apps/web/.env.production` defaults `VITE_API_URL` to `https://api.slidesage.app`; a Pages environment variable overrides it. The React app's `index.html` must be in the output root. A successful empty deployment is still a broken site.
