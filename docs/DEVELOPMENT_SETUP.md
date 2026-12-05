@@ -66,6 +66,12 @@ Run from the repository root inside `devenv shell`:
 
 The built-in linter comes from the canary pinned in the `lint:ts` script. Bun 1.4.5 handles the rest of the toolchain.
 
+## API integration tests
+
+Run `CGO_ENABLED=0 go -C apps/api run ./cmd/test-integration` from the repository root with the development Go toolchain and a local Docker-compatible engine. The runner starts disposable PostgreSQL 18 with pgvector and Valkey, applies the application and River migrations, and runs the Go suite with the container endpoints. It uses dynamically assigned loopback ports and cleans up the containers when the run ends. `just test-api` can still run the Go tests without starting containers.
+
+For rootless Podman on Linux, start `podman.socket` with `systemctl --user start podman.socket` and export `DOCKER_HOST="unix://$XDG_RUNTIME_DIR/podman/podman.sock"` before running the command.
+
 ## Project structure
 
 - Workspace responsibilities are listed in [Architecture](API_ARCHITECTURE.md#workspace).
