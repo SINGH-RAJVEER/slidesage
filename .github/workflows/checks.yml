@@ -121,6 +121,9 @@
 				{
 					"name": "Run API integration tests",
 					"if": "steps.scope.outputs.api == 'true'",
+					"env": {
+						"GOFLAGS": "-mod=readonly"
+					},
 					"run": "go run ./cmd/test-integration",
 					"working-directory": "apps/api"
 				},

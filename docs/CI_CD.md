@@ -2,7 +2,7 @@
 
 Pull requests into protected `main` and `dev` run Bun type, lint, and formatting checks, card/UI/web tests, edge controller and storage tests, Go integration tests against a migrated disposable PostgreSQL/Valkey pair, Go vet, application builds, workflow validation, database Compose validation, and a Wrangler dry run that builds the Container images. JSON syntax in workflow files preserves tab indentation. Keep the required `test-and-build` and `infrastructure` checks.
 
-The API check runs `go run ./cmd/test-integration` from `apps/api`. Testcontainers manages the PostgreSQL and Valkey lifecycle, and the runner uses the same migration command as deployment.
+The API check runs `go run ./cmd/test-integration` from `apps/api`. Testcontainers uses the GitHub-hosted runner’s Docker engine to start and clean up PostgreSQL with pgvector and Valkey. The runner uses the same migration command as deployment. CI sets `GOFLAGS=-mod=readonly` for the runner, migrations, and tests so they use the checked-in module requirements.
 
 ## Frontend on Pages
 
