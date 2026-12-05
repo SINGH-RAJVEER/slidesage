@@ -9,8 +9,27 @@ mock.module("cloudflare:workers", () => ({
 	},
 }));
 
-const { ApiContainer, GenerationContainer } = await import("../src/index");
+const { default: worker, ApiContainer, GenerationContainer } = await import("../src/index");
 (globalThis as unknown as { scheduler: unknown }).scheduler = { wait: () => new Promise(() => {}) };
+
+test.each(["http", "https"])(
+	"redirects %s www requests before touching backend bindings",
+	async (scheme) => {
+		const request = new Request(
+			`${scheme}://www.slidesage.app//example.com/sign-in?next=%2Fprofile`,
+		);
+		const response = await worker.fetch(
+			request,
+			{} as Parameters<typeof worker.fetch>[1],
+			{} as ExecutionContext,
+		);
+
+		expect(response.status).toBe(308);
+		expect(response.headers.get("location")).toBe(
+			"https://slidesage.app//example.com/sign-in?next=%2Fprofile",
+		);
+	},
+);
 
 function fixture(running = false, telemetry = false) {
 	let release: string | undefined = running ? "old-release" : undefined;
