@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The signed-in user's presentations, newest first, loaded a page at a time.
 struct LibraryView: View {
-	let user: User
+	let onGenerate: () -> Void
 
 	@Environment(AppModel.self) private var model
 	@Environment(\.colorScheme) private var colorScheme
@@ -77,17 +77,7 @@ struct LibraryView: View {
 			.navigationDestination(for: PresentationSummary.self) { DeckView(presentation: $0) }
 			.toolbar {
 				ToolbarItem(placement: .topBarTrailing) {
-					Menu {
-						Text(user.email)
-						Text("\(user.slideTokens, format: .number.precision(.fractionLength(0...1))) points")
-						Button(role: .destructive) {
-							model.signOut()
-						} label: {
-							Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
-						}
-					} label: {
-						Label("Account", systemImage: "person.crop.circle")
-					}
+					GenerateButton(action: onGenerate)
 				}
 			}
 			.refreshable { await load(offset: 0) }

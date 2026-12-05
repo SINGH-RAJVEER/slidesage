@@ -1,6 +1,6 @@
 # iOS app
 
-- `apps/ios` holds a native SwiftUI app for iPhone and iPad. It is an early read-only client: sign in, browse your presentations, and page through a deck.
+- `apps/ios` holds a native SwiftUI app for iPhone and iPad. Sign in to generate presentations, browse your library, and page through a deck.
 - It talks to the same API as the web app, with the JWT sent as `Authorization: Bearer` rather than a cookie.
 
 ## Layout
@@ -63,6 +63,7 @@ SLIDESAGE_API_BASE_URL = http:/$()/192.168.1.20:8000
 ## Appearance and navigation
 
 - Build with the iOS 26 SDK or newer. The app uses native Liquid Glass for the navigation toolbar, sign-in action, and deck controls on iOS and iPadOS 26 and later. On versions 17 through 18 it uses standard buttons and materials.
+- On iPhone, the native bottom tab bar switches between Presentations and Account. Tap the plus button in either page's toolbar to create a presentation.
 - The library puts the latest presentation first with a generated title cover, then lists recent decks. Pull down to refresh or use the retry button if a request fails.
 - Swipe or use the arrows in the reader to move between cards. A speaker-notes button appears when the current card has notes. The reader background picks up the deck theme.
 
@@ -73,6 +74,11 @@ SLIDESAGE_API_BASE_URL = http:/$()/192.168.1.20:8000
 - A network failure at launch shows sign-in but keeps the token, so the next launch can try again.
 - Signing out deletes the Keychain item. The API's sign-out route only clears a browser cookie, so the app does not call it.
 - Any `401` from a later request signs the user out.
+
+## Creating a presentation
+
+- Enter a topic and choose 5 to 40 cards. Generate submits a job to the same API the web app uses and displays progress while the sheet is open. Retrying the same draft in the sheet reuses its submission ID.
+- Closing the sheet after submission returns to a refreshed library. The server continues generating in the background. Pull down to refresh for the latest status.
 
 ## Card rendering
 
@@ -88,7 +94,7 @@ SLIDESAGE_API_BASE_URL = http:/$()/192.168.1.20:8000
 
 | Feature | Why it waits |
 | --- | --- |
-| Generation and outlines | Next step. Needs the job submission flow and an SSE reader for `/generation-jobs/{id}/events` |
+| Outline editing and research options | The mobile composer submits a topic and card count. Use the web app to review and edit an outline or configure research. |
 | Editing and AI revisions | Needs the document editing model from `libs/cards/src/edit.ts` ported or served by the API |
 | Account creation and password reset | Use the web app for now |
 | Google and GitHub sign-in | Needs `ASWebAuthenticationSession`, a callback scheme the API can redirect to, and a token handoff. App Store rules then also require Sign in with Apple |

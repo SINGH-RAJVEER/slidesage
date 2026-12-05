@@ -28,7 +28,7 @@ struct RootView: View {
 			case .signedOut:
 				SignInView()
 			case .signedIn(let user):
-				LibraryView(user: user)
+				WorkspaceView(user: user)
 			}
 		}
 		.tint(StudioPalette.tint(for: colorScheme))
