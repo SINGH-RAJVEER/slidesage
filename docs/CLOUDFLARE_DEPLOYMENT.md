@@ -54,6 +54,17 @@ The helper preserves the runtime's auth, billing, provider, and versioned BYOK s
 
 Do not run migrations or restore anything into Neon yet. The schema arrives with the final dump during the freeze, and an earlier migration would conflict with it.
 
+## Rotate OAuth credentials
+
+Google credentials live in `APP_ENV`, a write-only secret, unless they are also set as dedicated Worker secrets. Set both as their own secrets and the controller merges them over `APP_ENV` for both Containers, so a rotation never rewrites the application environment:
+
+```bash
+bunx wrangler secret put GOOGLE_CLIENT_ID --config apps/edge/wrangler.jsonc
+bunx wrangler secret put GOOGLE_CLIENT_SECRET --config apps/edge/wrangler.jsonc
+```
+
+Each command creates a Worker version and the controller replaces both Containers with the new values. The OAuth client must list `https://api.slidesage.app/auth/callback/google` as an authorized redirect URI; a missing entry makes Google reject sign-in with `redirect_uri_mismatch`. Delete both secrets to fall back to the values inside `APP_ENV`.
+
 ## Copy images before switching the API
 
 Create the private R2 bucket:

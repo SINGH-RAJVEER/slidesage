@@ -95,7 +95,11 @@ function fixture(running = false, telemetry = false) {
 		},
 	};
 	const env = {
-		APP_ENV: JSON.stringify({ DATABASE_URL: "postgresql://test@127.0.0.1:15432/db" }),
+		APP_ENV: JSON.stringify({
+			DATABASE_URL: "postgresql://test@127.0.0.1:15432/db",
+			GOOGLE_CLIENT_ID: "app-env-id",
+			GOOGLE_CLIENT_SECRET: "app-env-secret",
+		}),
 		VERSION: { id: "new-release" },
 		OTEL_EXPORTER_OTLP_ENDPOINT: "https://otlp.us5.datadoghq.com",
 		...(telemetry
@@ -133,6 +137,21 @@ test("passes telemetry configuration to both containers without replacing applic
 		expect(f.environments[0]?.OTEL_EXPORTER_OTLP_HEADERS).toBe("dd-api-key=test-key");
 		expect(f.environments[0]?.OTEL_EXPORTER_OTLP_PROTOCOL).toBe("http/protobuf");
 	}
+});
+
+test("dedicated Google credentials replace the application environment values", async () => {
+	const override = fixture();
+	const env = override.env as unknown as Record<string, string>;
+	env.GOOGLE_CLIENT_ID = "secret-id";
+	env.GOOGLE_CLIENT_SECRET = "secret-value";
+	await new ApiContainer(override.ctx, override.env).ensureRunning();
+	expect(override.environments[0]?.GOOGLE_CLIENT_ID).toBe("secret-id");
+	expect(override.environments[0]?.GOOGLE_CLIENT_SECRET).toBe("secret-value");
+
+	const fallback = fixture();
+	await new ApiContainer(fallback.ctx, fallback.env).ensureRunning();
+	expect(fallback.environments[0]?.GOOGLE_CLIENT_ID).toBe("app-env-id");
+	expect(fallback.environments[0]?.GOOGLE_CLIENT_SECRET).toBe("app-env-secret");
 });
 
 test("a worker starts on lite with an idle exit and a longer backstop timeout", async () => {
