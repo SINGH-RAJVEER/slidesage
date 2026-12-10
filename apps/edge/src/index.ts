@@ -12,6 +12,9 @@ interface Env {
 	APP_ENV: string;
 	OBJECT_STORAGE_TOKEN: string;
 	OBJECT_STORAGE_URL: string;
+	// Dedicated OAuth secrets win over the values inside APP_ENV.
+	GOOGLE_CLIENT_ID?: string;
+	GOOGLE_CLIENT_SECRET?: string;
 	// Until this secret exists, Containers keep using the Resend settings in APP_ENV.
 	EMAIL_GATEWAY_TOKEN?: string;
 	EMAIL_GATEWAY_URL: string;
@@ -145,6 +148,14 @@ class AppContainer extends DurableObject<Env> {
 						: {}),
 					OBJECT_STORAGE_URL: this.env.OBJECT_STORAGE_URL,
 					OBJECT_STORAGE_TOKEN: this.env.OBJECT_STORAGE_TOKEN,
+					// Provider credentials rotate as their own secrets, so a
+					// rotation never requires rebuilding the whole APP_ENV blob.
+					...(this.env.GOOGLE_CLIENT_ID && this.env.GOOGLE_CLIENT_SECRET
+						? {
+								GOOGLE_CLIENT_ID: this.env.GOOGLE_CLIENT_ID,
+								GOOGLE_CLIENT_SECRET: this.env.GOOGLE_CLIENT_SECRET,
+							}
+						: {}),
 					...(this.env.EMAIL_GATEWAY_TOKEN
 						? {
 								EMAIL_GATEWAY_URL: this.env.EMAIL_GATEWAY_URL,
