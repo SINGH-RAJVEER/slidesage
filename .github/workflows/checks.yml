@@ -186,7 +186,7 @@
 					"run": "go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -color .github/workflows/*.yml\n"
 				},
 				{
-					"name": "Validate database Compose and shell scripts",
+					"name": "Validate shell scripts",
 					"run": "./infra/check.sh\n"
 				},
 				{
