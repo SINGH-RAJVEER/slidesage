@@ -3,10 +3,10 @@ let
 	# Pin Bun to the release CI uses until nixpkgs catches up.
 	bunVersion = lib.removePrefix "bun@" (builtins.fromJSON (builtins.readFile ./package.json)).packageManager;
 	bunReleases = {
-		x86_64-linux = { asset = "linux-x64"; sha256 = "94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb"; };
-		aarch64-linux = { asset = "linux-aarch64"; sha256 = "18656a3bf0ea5641f5796ae4213b75255579a70a0fded2f337933785568cdf84"; };
-		x86_64-darwin = { asset = "darwin-x64"; sha256 = "a4972e778cce4b6a194d7d289f326aa61576d71d80b7a53e9da2f3739566e5fd"; };
-		aarch64-darwin = { asset = "darwin-aarch64"; sha256 = "b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10"; };
+		x86_64-linux = { asset = "linux-x64"; sha256 = "a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e"; };
+		aarch64-linux = { asset = "linux-aarch64"; sha256 = "24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159"; };
+		x86_64-darwin = { asset = "darwin-x64"; sha256 = "02fc11bf84ae4fc0ff8b63e744f4e25599a277109e144f65b0e2f491bc9e29d5"; };
+		aarch64-darwin = { asset = "darwin-aarch64"; sha256 = "f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67"; };
 	};
 	bunRelease = bunReleases.${pkgs.stdenv.hostPlatform.system};
 	bun = pkgs.bun.overrideAttrs (_: {

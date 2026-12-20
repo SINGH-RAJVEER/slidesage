@@ -37,10 +37,10 @@
 		"format:check": "bun fmt --check"
 	},
 	"devDependencies": {
-		"@types/bun": "1.4.4",
+		"@types/bun": "1.5.0",
 		"typescript": "^7.0.2",
 		"wrangler": "4.153.0"
 	},
 	"trustedDependencies": [],
-	"packageManager": "bun@1.4.5"
+	"packageManager": "bun@1.5.0"
 }
