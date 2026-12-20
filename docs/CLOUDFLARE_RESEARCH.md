@@ -14,7 +14,7 @@ The `durable_object` scheduling policy does not automatically roll out a new ima
 
 ## Database connectivity
 
-The first design kept PostgreSQL on the VPS behind a restricted SSH local-forward that each Container supervised. On 2026-11-02 the user chose Neon instead, which removes the SSH account, pinned host key, and tunnel process. Neon speaks the PostgreSQL protocol, so pgx and River need no driver change. The Container refuses database URLs without `sslmode=require` or stricter, and URLs that override their host in the query string. The runtime uses the Neon pooler host; it runs in transaction mode, which keeps the application's transaction-scoped advisory locks working. Migrations set session state, so they use the direct host. Sources: [Neon connection pooling](https://neon.com/docs/connect/connection-pooling), [Neon pgvector](https://neon.com/docs/extensions/pgvector).
+PostgreSQL runs on Neon, chosen on 2026-11-02 over an SSH-forwarded self-hosted database. Neon speaks the PostgreSQL protocol, so pgx and River need no driver change. The Container refuses database URLs without `sslmode=require` or stricter, and URLs that override their host in the query string. The runtime uses the Neon pooler host; it runs in transaction mode, which keeps the application's transaction-scoped advisory locks working. Migrations set session state, so they use the direct host. Sources: [Neon connection pooling](https://neon.com/docs/connect/connection-pooling), [Neon pgvector](https://neon.com/docs/extensions/pgvector).
 
 Hyperdrive is not a transparent replacement for this migration. Its documented restrictions include PostgreSQL advisory locks and LISTEN/NOTIFY, while current River/migrations use PostgreSQL features beyond simple queries. Source: [Hyperdrive PostgreSQL support](https://developers.cloudflare.com/hyperdrive/reference/postgres-compatibility/).
 
@@ -26,8 +26,6 @@ Container disks are ephemeral when instances stop. Database and image bytes ther
 
 The prepared R2 gateway retains the API's authorized image routes and uses conditional creation. `etagDoesNotMatch: "*"` prevents replacing an existing object; an identical retry checks size and SHA-256 metadata, and mismatches fail. The Go client validates bytes before upload, and R2 validates the SHA-256 of the bounded request stream while writing. Sources: [R2 Worker API](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/), [R2 consistency](https://developers.cloudflare.com/r2/reference/consistency/).
 
-The one-time migration preserves existing keys, checks upload bytes, and reads remote bytes back for verification. A final copy must run after old writers stop. The storage-only bootstrap Worker lets this happen before API DNS changes and cannot start generation instances.
-
 ## Verification boundaries
 
-Local type checks, tests, builds, and emulated R2 checks cannot establish production SSH reachability, Cloudflare instance placement, real model success, persistence across platform restarts, DNS cutover, or rollback safety. Complete the deployed generation, auth, image, export, restart, and backup gates in the runbook before retiring the old application services. PostgreSQL backup and restore remain VPS responsibilities.
+Local type checks, tests, builds, and emulated R2 checks cannot establish Cloudflare instance placement, real model success, persistence across platform restarts, or rollback safety. Use the runtime checks in [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md#runtime-checks) for those.
