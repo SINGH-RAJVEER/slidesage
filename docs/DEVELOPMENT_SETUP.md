@@ -61,10 +61,10 @@ Run from the repository root inside `devenv shell`:
 | `just test-ui` | Run shared UI tests |
 | `bun check` | Type-check all five TypeScript workspaces |
 | `bun fmt` | Format the TypeScript workspaces |
-| `just lint` | Run Go vet, the Bun canary linter, and the formatting check |
+| `just lint` | Run Go vet, `bun lint`, and the formatting check |
 | `just format` | Format repository |
 
-The built-in linter comes from the canary pinned in the `lint:ts` script. Bun 1.4.5 handles the rest of the toolchain.
+Bun 1.5.0 provides the linter, formatter, and type checker. Lint rules and formatting options live in the root `bunfig.toml`. Pass `--no-script` to call a built-in directly when a `package.json` script has the same name.
 
 ## API integration tests
 

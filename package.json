@@ -26,15 +26,15 @@
 		"type-check:ui": "bun check --no-script -p libs/ui",
 		"type-check:cards": "bun check --no-script -p libs/cards",
 		"lint": "bun run lint:api && bun run lint:ts && bun run format:check",
-		"lint:ts": "bun x --package bun@1.4.5-canary.20261201.1 bun lint --no-script apps/web apps/edge libs",
+		"lint:ts": "bun lint --no-script apps/web apps/edge libs",
 		"lint:api": "CGO_ENABLED=0 go -C apps/api vet ./...",
 		"migrate:api": "CGO_ENABLED=0 go -C apps/api run ./cmd/migrate",
 		"migration:create": "goose -dir apps/api/migrations create",
 		"format": "bun run format:api && bun run format:web",
 		"format:api": "go -C apps/api fmt ./...",
-		"fmt": "bun fmt apps/web apps/edge libs",
-		"format:web": "bun fmt",
-		"format:check": "bun fmt --check"
+		"fmt": "bun fmt --no-script apps/web apps/edge libs",
+		"format:web": "bun run fmt",
+		"format:check": "bun run fmt --check"
 	},
 	"devDependencies": {
 		"@types/bun": "1.5.0",
