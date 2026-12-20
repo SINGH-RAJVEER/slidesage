@@ -34,7 +34,7 @@ for (const key of [
 ]) {
 	if (!config[key]) throw new Error(`Missing required runtime setting ${key}`);
 }
-// The VPS address is replaced by the managed Neon database. Read it from a
+// The exported database address is replaced by the managed Neon database. Read it from a
 // file so the credential never appears in shell history or process listings.
 const database = new URL(readFileSync(databaseFile, "utf8").trim());
 if (database.protocol !== "postgresql:" && database.protocol !== "postgres:")

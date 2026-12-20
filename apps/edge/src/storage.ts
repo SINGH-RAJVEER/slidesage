@@ -3,7 +3,7 @@
 const MAX_BYTES = 96 << 20;
 const KEY = /^presentations\/[A-Za-z0-9_-]+\/assets\/([0-9a-f]{64})\.(jpg|png)$/;
 
-// The gateway is reachable by containers and the one-time migration tool.
+// The gateway is reachable only by the application containers.
 // It never serves an image to a browser without the Go API's authorization.
 export async function storage(
 	request: Request,

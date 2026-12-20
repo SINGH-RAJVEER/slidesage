@@ -1,7 +1,7 @@
 # Environment variables
 
 - Copy `.env.example` to `.env`; devenv loads it for API, worker, and Bun processes.
-- Keep `.env` out of version control. Keep database credentials in the retained VPS `.env`. Store application settings in the Cloudflare Worker `APP_ENV` secret. The Container controller supplies its public origins, converter address, object gateway, and SSH configuration. See [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md).
+- Keep `.env` out of version control. Store application settings and the Neon database URL in the Cloudflare Worker `APP_ENV` secret. The Container controller supplies its public origins, converter address, and object gateway. See [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md).
 
 ## Core
 
@@ -57,7 +57,7 @@
 | `CACHE_VALKEY_CA_PEM` | With TLS | Empty | Trusted TLS CA certificates |
 | `CACHE_TIMEOUT_MS` | No | `100` | Operation timeout, 1 to 1,000 milliseconds |
 
-- The first Containers cutover disables the optional Valkey cache; reads go directly to PostgreSQL.
+- Production Containers disable the optional Valkey cache; reads go directly to PostgreSQL.
 - See [Database cache](DATABASE_CACHE.md) for read paths, invalidation, fallback, and production setup.
 
 ## Generation worker

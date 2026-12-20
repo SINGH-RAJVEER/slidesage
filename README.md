@@ -33,7 +33,7 @@ Justfile        Common development commands
 - [Environment variables](docs/ENVIRONMENT_VARIABLES.md)
 - [CI/CD: Pages and Containers releases](docs/CI_CD.md)
 - [Production infrastructure](docs/PRODUCTION_INFRASTRUCTURE.md)
-- [Cloudflare deployment and cutover](docs/CLOUDFLARE_DEPLOYMENT.md)
+- [Cloudflare deployment](docs/CLOUDFLARE_DEPLOYMENT.md)
 - [Architecture](docs/API_ARCHITECTURE.md)
 - [Card document architecture](docs/CARD_ARCHITECTURE.md)
 - [Card documents](docs/CARD_DOCUMENTS.md)

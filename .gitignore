@@ -31,14 +31,6 @@ apps/api/migrate
 # Release binaries compiled for the container images
 /dist
 
-# VPS deployment state that lives only on the server
-infra/certs/
-infra/secrets/
-infra/backups/
-infra/.deploy.lock
-infra/.deploy-incomplete
-infra/.deployed-release
-
 # Cloudflare local credentials, build state, and generated deployment bundles
 .wrangler/
 apps/edge/.dev.vars

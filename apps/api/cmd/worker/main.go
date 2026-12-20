@@ -66,8 +66,8 @@ func main() {
 		fatal(logger, err)
 	}
 
-	// VPS installs may run maintenance separately. Containers opt into the
-	// in-process schedule so cleanup does not depend on a VPS application timer.
+	// The flag runs one sweep and exits. Containers use the in-process schedule
+	// instead, so cleanup needs no external timer.
 	if *maintenance {
 		runRecovery(signalContext, database)
 		runCleanup(signalContext, database, authService)

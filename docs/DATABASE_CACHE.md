@@ -31,9 +31,8 @@
 
 ## Production
 
-- Compose runs password-protected Valkey on the private container network, with no published host port.
-- The API uses `CACHE_VALKEY_ADDR=valkey:6379`, `CACHE_VALKEY_AUTH=password`, and the server's `VALKEY_PASSWORD`. Empty `CACHE_VALKEY_ADDR` disables caching outside Compose.
-- Valkey uses `allkeys-lru` and no disk persistence. Restarts produce cache misses; PostgreSQL remains authoritative.
+- The read cache is disabled in Cloudflare Containers. An empty `CACHE_VALKEY_ADDR` keeps it off.
+- To enable it, set `CACHE_VALKEY_ADDR` and `CACHE_VALKEY_AUTH=password` with `VALKEY_PASSWORD`. Configure Valkey with `allkeys-lru` and no disk persistence. Restarts produce cache misses; PostgreSQL remains authoritative.
 - Apply migrations before enabling the read cache. The worker invalidates reads through database triggers and needs no direct Valkey access.
 
 ## Local development and checks

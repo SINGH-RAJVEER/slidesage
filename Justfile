@@ -54,7 +54,7 @@ format:
 # Compile the release binaries the container images copy in
 binaries:
 	mkdir -p dist
-	for component in api worker migrate converter container migrate-objects; do \
+	for component in api worker migrate converter container; do \
 		CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go -C apps/api build \
 			-mod=readonly -trimpath -buildvcs=false -ldflags="-s -w" \
 			-o "$PWD/dist/$component" "./cmd/$component"; \
@@ -72,6 +72,6 @@ web-bundle api_url="https://api.slidesage.app":
 image: binaries
 	docker build --platform linux/amd64 --file infra/cloudflare/Dockerfile --tag slidesage-backend .
 
-# Deploy only after completing the database, secrets, and image cutover runbook.
+# Deploy only after configuring the database and secrets in docs/CLOUDFLARE_DEPLOYMENT.md.
 deploy-backend: binaries
 	bun run --cwd apps/edge deploy

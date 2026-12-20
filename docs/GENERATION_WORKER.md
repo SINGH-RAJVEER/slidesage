@@ -102,9 +102,9 @@ All endpoints require the job owner:
 
 - API and generation run in separate fixed Cloudflare Containers. Each has its own private converter and connects to Neon PostgreSQL over TLS.
 - Both run on demand on `lite` instances. Writes start the worker; it exits after `WORKER_IDLE_EXIT` with no running, available, retryable, or due scheduled River jobs. PostgreSQL queue traffic alone does not renew Container activity, so a five-minute Cron renews a running worker's backstop timeout.
-- Startup probes readiness; deployments drain and replace old images and Worker versions. There is no queue-depth autoscaling in this first migration.
+- Startup probes readiness; deployments drain and replace old images and Worker versions. There is no queue-depth autoscaling.
 - The release workflow applies reviewed, backward-compatible migrations before publishing an update. See [Schema changes and rollback](CI_CD.md#schema-changes-and-rollback).
-- Follow [Cloudflare cutover](CLOUDFLARE_DEPLOYMENT.md) for backups, writer pauses, image copying, and runtime verification.
+- See [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md) for recovery and runtime verification.
 
 ## Local development
 
