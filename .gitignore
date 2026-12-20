@@ -10,15 +10,7 @@ node_modules/
 
 # web
 apps/web/node_modules
-apps/web/out
 apps/web/dist
-apps/web/*.tgz
-apps/web/.vercel
-apps/web/logs
-apps/web/_.log
-apps/web/report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
-apps/web/.eslintcache
-apps/web/.cache
 apps/web/*.tsbuildinfo
 libs/*/*.tsbuildinfo
 apps/web/.DS_Store
@@ -38,9 +30,6 @@ apps/api/migrate
 
 # Release binaries compiled for the container images
 /dist
-
-# Python environments are recreated from uv.lock.
-.venv/
 
 # VPS deployment state that lives only on the server
 infra/certs/
