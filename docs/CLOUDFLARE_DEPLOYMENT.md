@@ -78,17 +78,17 @@ The backend Worker deployment also publishes the route `www.slidesage.app/*`. Ke
 
 OTP email goes through Cloudflare Email Service. Containers post each message to the Worker's `/__email` route, which checks `EMAIL_GATEWAY_TOKEN` and sends through the `EMAIL` `send_email` binding. The Worker sets the sender from `EMAIL_FROM_ADDRESS` and `EMAIL_FROM_NAME` in `apps/edge/wrangler.jsonc`, and the binding's `allowed_sender_addresses` must list the same address. Each request carries one recipient.
 
-To switch production from Resend:
+To set it up:
 
 1. Onboard `slidesage.app` for sending under Email Service in the Cloudflare dashboard and let it add the DNS records. Until then, sends fail with `E_SENDER_DOMAIN_NOT_CONFIGURED`.
-2. Deploy the Worker. Without the secret, the gateway answers `404` and Containers keep using the Resend settings in `APP_ENV`.
+2. Deploy the Worker. Without the secret, the gateway answers `404` and OTP requests return `503`.
 3. Store a random token as a Worker secret:
 
 ```sh
 openssl rand -hex 32 | bunx wrangler secret put EMAIL_GATEWAY_TOKEN --config apps/edge/wrangler.jsonc
 ```
 
-The secret creates a new Worker version, and the controller replaces both Containers with the gateway settings. To roll back, delete the secret; Containers return to Resend if `RESEND_API_KEY` is still in `APP_ENV`. Workers Paid includes a monthly sending allowance; see [Email Service pricing](https://developers.cloudflare.com/email-service/platform/pricing/).
+The secret creates a new Worker version, and the controller replaces both Containers with the gateway settings. There is no other email provider, so deleting the secret stops OTP email. Workers Paid includes a monthly sending allowance; see [Email Service pricing](https://developers.cloudflare.com/email-service/platform/pricing/).
 
 ## Lifecycle and operational limits
 

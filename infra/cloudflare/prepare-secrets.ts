@@ -16,7 +16,7 @@ if (
 }
 const config: Record<string, string> = {};
 const allowed =
-	/^(DATABASE_|WORKER_|AUTH_SECRET$|RATE_LIMIT_HASH_SECRET$|GOOGLE_|GITHUB_|RESEND_|EMAIL_|RAZORPAY_|AD_REWARD|OPEN_ROUTER_|EXA_|UNSPLASH_|BYOK_|OTEL_|GEN_AI_)/;
+	/^(DATABASE_|WORKER_|AUTH_SECRET$|RATE_LIMIT_HASH_SECRET$|GOOGLE_|GITHUB_|EMAIL_|RAZORPAY_|AD_REWARD|OPEN_ROUTER_|EXA_|UNSPLASH_|BYOK_|OTEL_|GEN_AI_)/;
 for (const value of input as string[]) {
 	const split = value.indexOf("=");
 	const key = value.slice(0, split);

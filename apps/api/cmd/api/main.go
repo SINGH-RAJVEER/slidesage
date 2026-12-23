@@ -228,16 +228,12 @@ func envInt(name string, fallback int) int {
 	return value
 }
 
-// The edge Worker injects the gateway settings once EMAIL_GATEWAY_TOKEN is a
-// Worker secret. Until then, and outside Cloudflare, Resend stays in use.
+// The edge Worker injects the gateway settings from its EMAIL_GATEWAY_TOKEN
+// secret. Without them, sending an OTP fails as not configured.
 func emailSender() auth.EmailSender {
-	url, token := os.Getenv("EMAIL_GATEWAY_URL"), os.Getenv("EMAIL_GATEWAY_TOKEN")
-	if url != "" && token != "" {
-		return auth.CloudflareEmailSender{URL: url, Token: token}
-	}
-	return auth.ResendEmailSender{
-		APIKey: os.Getenv("RESEND_API_KEY"),
-		From:   os.Getenv("RESEND_FROM_EMAIL"),
+	return auth.CloudflareEmailSender{
+		URL:   os.Getenv("EMAIL_GATEWAY_URL"),
+		Token: os.Getenv("EMAIL_GATEWAY_TOKEN"),
 	}
 }
 
