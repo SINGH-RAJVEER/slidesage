@@ -25,14 +25,17 @@ function LandingFallback() {
 /**
  * The index route.
  *
- * Visitors who are not signed in always see the public landing page. Signed-in
+ * Visitors who are not signed in always see the public landing page, without
+ * waiting for the session check if this browser has never signed in. Signed-in
  * visitors go wherever their default-page setting points, which includes
  * staying on the landing page if that is what they chose.
  */
 export default function EntranceRoute() {
 	const { isSignedIn, loading, user } = useAuth();
 
-	if (loading) {
+	// The session check can take seconds when the API is waking up. A browser that
+	// has never signed in gets the landing page either way, so it need not wait.
+	if (loading && hasSignedInBefore()) {
 		return <LoadingScreen label="Loading SlideSage" />;
 	}
 	if (!isSignedIn || user?.landingPage === "landing") {
