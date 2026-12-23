@@ -28,7 +28,7 @@ mock.module("@slidesage/ui", () => ({
 }));
 
 describe("LandingPage", () => {
-	it("renders the ring hero and site links, with no header or copy sections", async () => {
+	it("renders the ring hero with the copy and site links below it, and no header", async () => {
 		const { default: LandingPage } = await import("../../../routes/landing/LandingPage");
 
 		const { getByRole, queryByRole, container } = render(
@@ -43,17 +43,15 @@ describe("LandingPage", () => {
 		expect(getByRole("contentinfo")).toBeInTheDocument();
 		expect(getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
 		expect(getByRole("link", { name: "Guides" })).toHaveAttribute("href", "/guides");
-		/* the sphere is the page's single call to action */
+		/* the sphere is the hero's single call to action */
 		expect(getByRole("link", { name: "SlideSage — sign up" })).toHaveAttribute(
 			"href",
 			"/sign-up",
 		);
-		/* the plates carry cards, which are pictures here rather than copy, and
-		   the footer sits below the first screen */
-		const copy = Array.from(container.querySelectorAll("h1, h2, p")).filter(
-			(element) => !element.closest("[data-plate-index], footer"),
-		);
-		expect(copy).toHaveLength(0);
+		/* the hero itself stays free of copy: the page's one h1 is below it */
+		const headings = container.querySelectorAll("h1");
+		expect(headings).toHaveLength(1);
+		expect(headings[0]?.closest("main")).toHaveClass("home-copy");
 	});
 
 	it("draws a card on every plate of the ring", async () => {
@@ -253,6 +251,31 @@ describe("EntranceRoute", () => {
 		/* the landing page is split out of the initial bundle, so it arrives a
 		   chunk later rather than in the first render */
 		expect(await findByRole("img", { name: RING_LABEL })).toBeInTheDocument();
+	});
+
+	it("waits for the session check only where this browser has signed in before", async () => {
+		authState.isSignedIn = false;
+		authState.loading = true;
+		authState.user = null;
+		const { default: EntranceRoute } = await import("../../../app/router/EntranceRoute");
+		const page = (
+			<MemoryRouter>
+				<EntranceRoute />
+			</MemoryRouter>
+		);
+
+		try {
+			const first = render(page);
+			expect(await first.findByRole("img", { name: RING_LABEL })).toBeInTheDocument();
+			first.unmount();
+
+			localStorage.setItem("slidesage-signed-in-before", "1");
+			const returning = render(page);
+			expect(returning.getByText("Loading SlideSage")).toBeInTheDocument();
+		} finally {
+			localStorage.removeItem("slidesage-signed-in-before");
+			authState.loading = false;
+		}
 	});
 
 	it("keeps a signed-in visitor on the landing page when that is their default", async () => {

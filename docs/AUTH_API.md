@@ -14,7 +14,7 @@ BETTER_AUTH_TRUSTED_ORIGINS=https://slidesage.app,https://www.slidesage.app
 CORS_ORIGINS=https://slidesage.app,https://www.slidesage.app
 ```
 
-- Production email goes through Cloudflare Email Service. The edge Worker injects `EMAIL_GATEWAY_URL` and `EMAIL_GATEWAY_TOKEN` once the `EMAIL_GATEWAY_TOKEN` Worker secret exists. Without them the API falls back to `RESEND_API_KEY` and `RESEND_FROM_EMAIL`.
+- Production email goes through Cloudflare Email Service. The edge Worker injects `EMAIL_GATEWAY_URL` and `EMAIL_GATEWAY_TOKEN` from its `EMAIL_GATEWAY_TOKEN` secret.
 
 - Set `VITE_API_URL=https://api.slidesage.app` when building the web app, without an `/api` suffix.
 - Allow frontend origins in CORS and the OAuth callback trusted-origin list. Trusted origins fall back to `CORS_ORIGINS`.
@@ -89,7 +89,7 @@ Set `WEBAUTHN_PREFER_ML_DSA=true` on the API to offer ML-DSA-44, ML-DSA-65, and 
 - Delivery failure deletes only the new code and preserves the previous one. A delivered email-change replacement invalidates older pending codes for that user.
 - Provider errors, the delivery timeout, and missing production credentials return `503` with `Email delivery is temporarily unavailable`.
 - `EMAIL_DELIVERY_TIMEOUT_MS` defaults to 10 seconds.
-- Without either provider configured, OTP requests return `503`, in development too. The code is never logged. Configure a Resend test sender to receive OTPs locally.
+- Without both gateway settings, OTP requests return `503`, in development too. The code is never logged. Set both locally to receive OTPs through the deployed gateway.
 - Email and IP [rate limits](RATE_LIMITING.md) apply to OTP, sign-in, and sign-up routes.
 
 ## Behavior

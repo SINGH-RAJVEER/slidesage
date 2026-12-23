@@ -1,11 +1,12 @@
 # Landing page
 
 - `/` shows anonymous visitors a full-viewport slide ring around a dark animated horizon.
-- The page has no header. The hero fills the first screen, and a footer below it, reached by scrolling, links the [public pages](PUBLIC_PAGES.md) in the same style as their own footer. The horizon opens the app; clicking a slide opens its preview.
+- The page has no header. The hero fills the first screen and stays free of copy. Scrolling reaches the page's headline, how SlideSage works, the starter decks, the guides, and costs, from `apps/web/content/home.ts`. A footer below that links the [public pages](PUBLIC_PAGES.md) in the same style as their own footer. The horizon opens the app; clicking a slide opens its preview.
 - The hero allows vertical touch panning (`touch-pan-y`), so a vertical swipe scrolls to the footer while horizontal drags still spin the ring.
 
 ## Route behaviour
 
+- A browser that has never signed in gets the landing page at once, without waiting for the session check.
 - `EntranceRoute` chooses the index page from auth state and the default-page preference.
 - Signed-in visitors go to Generate, Presentations, or Landing according to their preference.
 - `/landing` is available to everyone. The app header's SlideSage icon links there.
@@ -53,7 +54,7 @@
 
 | File under `apps/web/src` | Responsibility |
 | --- | --- |
-| `routes/landing/LandingPage.tsx` | Page shell and footer links |
+| `routes/landing/LandingPage.tsx` | Page shell, copy, and footer links |
 | `routes/landing/SlideRingHero.tsx` | Geometry, orbit, drag, recycling, previews |
 | `routes/landing/WordmarkOrb.tsx` | WebGL horizon, stars, CSS fallback |
 | `routes/landing/wordmark-orb-shaders.ts` | Surface and reflection shaders |

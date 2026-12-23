@@ -191,7 +191,7 @@ th {
 	border-bottom: 1px solid var(--line);
 }
 
-.guide-list a {
+.guide-list > li > a {
 	color: var(--heading);
 	font-family: Fraunces, Georgia, serif;
 	font-size: 1.35rem;
@@ -199,7 +199,7 @@ th {
 	text-decoration: none;
 }
 
-.guide-list a:hover {
+.guide-list > li > a:hover {
 	text-decoration: underline;
 }
 

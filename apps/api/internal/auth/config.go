@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/mail"
 	"strings"
 	"time"
 )
@@ -36,70 +35,6 @@ type Config struct {
 	// WebAuthnPreferMLDSA adds ML-DSA ahead of the classical registration algorithms.
 	WebAuthnPreferMLDSA bool
 	HTTPClient          *http.Client
-}
-
-type ResendEmailSender struct {
-	APIKey     string
-	From       string
-	HTTPClient *http.Client
-}
-
-func (sender ResendEmailSender) SendOTP(ctx context.Context, email, code, purpose, name string) error {
-	if strings.TrimSpace(sender.APIKey) == "" {
-		return fmt.Errorf("%w: email service is not configured", ErrEmailDelivery)
-	}
-	message := otpMessage(email, code, purpose, name)
-	from := strings.TrimSpace(sender.From)
-	if from == "" {
-		from = "onboarding@resend.dev"
-	}
-	if len(from) >= 2 && ((from[0] == '"' && from[len(from)-1] == '"') || (from[0] == '\'' && from[len(from)-1] == '\'')) {
-		from = strings.TrimSpace(from[1 : len(from)-1])
-	}
-	if _, err := mail.ParseAddress(from); err != nil {
-		return fmt.Errorf("%w: RESEND_FROM_EMAIL is invalid", ErrEmailDelivery)
-	}
-	payload, err := json.Marshal(map[string]string{
-		"from":    from,
-		"to":      message.To,
-		"subject": message.Subject,
-		"html":    message.HTML,
-		"text":    message.Text,
-	})
-	if err != nil {
-		return err
-	}
-	request, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.resend.com/emails", bytes.NewReader(payload))
-	if err != nil {
-		return err
-	}
-	request.Header.Set("Authorization", "Bearer "+sender.APIKey)
-	request.Header.Set("Content-Type", "application/json")
-	client := sender.HTTPClient
-	if client == nil {
-		client = &http.Client{Timeout: 10 * time.Second}
-	}
-	response, err := client.Do(request)
-	if err != nil {
-		return fmt.Errorf("%w: %v", ErrEmailDelivery, err)
-	}
-	defer response.Body.Close()
-	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
-		var providerError struct {
-			Name    string `json:"name"`
-			Message string `json:"message"`
-		}
-		_ = json.NewDecoder(io.LimitReader(response.Body, 64*1024)).Decode(&providerError)
-		detail := strings.TrimSpace(providerError.Message)
-		if providerError.Name != "" {
-			detail = providerError.Name + ": " + detail
-		}
-		if detail == "" {
-			detail = http.StatusText(response.StatusCode)
-		}
-		return fmt.Errorf("%w: resend returned %d (%s)", ErrEmailDelivery, response.StatusCode, detail)
-	}
-	return nil
 }
 
 // CloudflareEmailSender posts to the edge Worker's /__email route, which sends

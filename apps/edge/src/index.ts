@@ -15,7 +15,7 @@ interface Env {
 	// Dedicated OAuth secrets win over the values inside APP_ENV.
 	GOOGLE_CLIENT_ID?: string;
 	GOOGLE_CLIENT_SECRET?: string;
-	// Until this secret exists, Containers keep using the Resend settings in APP_ENV.
+	// Containers cannot send email until this secret exists.
 	EMAIL_GATEWAY_TOKEN?: string;
 	EMAIL_GATEWAY_URL: string;
 	EMAIL_FROM_ADDRESS: string;

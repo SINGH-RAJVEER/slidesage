@@ -1,0 +1,82 @@
+<p class="lead">
+	A design review in five slides, about making background jobs safe to retry. It gives engineers a
+	specific failure to argue with, which gets you better feedback than an architecture diagram and
+	"any thoughts?"
+</p>
+
+<h2>When to use it</h2>
+
+<p>
+	Use it when you need other engineers to agree on an approach before you build it. It assumes the
+	audience knows the system. For managers or customers, cut slide 3 down to the option you
+	recommend and spend the time on what the failure costs.
+</p>
+
+<h2>The slides</h2>
+
+<h3>1. Name the property you want</h3>
+
+{{slide mono-briefing 1}}
+
+<p>
+	There's no photo here, just the goal: jobs that are observable and safe to retry. Both words
+	come back later, observable on slide 4 and safe on slide 3, so the audience knows from the start
+	what the design will be judged on.
+</p>
+
+<h3>2. Describe one failure precisely</h3>
+
+{{slide mono-briefing 2}}
+
+<p>
+	A worker finishes a job, then loses its connection before it can say so. The queue sees no
+	acknowledgement and runs the job again. If that job charged a card or sent an email, it now
+	happens twice. When you adapt this slide, use a failure your team has seen, with the date it
+	happened.
+</p>
+
+<h3>3. Compare what each choice costs</h3>
+
+{{slide mono-briefing 3}}
+
+<p>
+	Best effort isn't treated as the wrong answer. It is simpler, and for a job that refreshes a
+	cache a duplicate does no harm. Idempotent jobs, where running twice has the same effect as
+	running once, need a stable key and clear rules about state. The question for the room is which
+	jobs are worth that work.
+</p>
+
+<h3>4. Migrate so you can tell it worked</h3>
+
+{{slide mono-briefing 4}}
+
+<p>
+	Measurement comes first. Without a count of attempts and duplicates from before the change,
+	there's no way to show it helped. The last step tests recovery on purpose, by stopping a worker,
+	instead of waiting for the next outage to find out.
+</p>
+
+<h3>5. Walk through it together</h3>
+
+{{slide mono-briefing 5}}
+
+<p>
+	Pick a real job and stop the worker at three points: before, during and after its side effect.
+	The middle case is where designs usually break. If the room finds a gap here, the review has
+	done its job.
+</p>
+
+<h2>What to change first</h2>
+
+<ul>
+	<li>
+		Replace the failure on slide 2 with one of yours, and link the incident report in the notes.
+	</li>
+	<li>Add a sequence diagram after slide 2 if the failure needs more than three sentences.</li>
+	<li>Send the deck a day early. Reviewers find more when they have read it.</li>
+</ul>
+
+<p>
+	If your briefing relies on benchmarks or published figures, the guide to
+	<a href="/guides/cite-sources">citing sources on slides</a> covers where to put them.
+</p>
